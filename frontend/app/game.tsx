@@ -335,6 +335,8 @@ export default function GameScreen() {
           {submitting ? 'Submitting...' : 'End Game'}
         </Text>
       </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -343,6 +345,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   startContainer: {
     flex: 1,
