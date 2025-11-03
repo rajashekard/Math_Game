@@ -37,15 +37,15 @@ class MathGameAPITester:
         print()
 
     def test_root_endpoint(self):
-        """Test the root endpoint"""
+        """Test the root endpoint - Note: Root serves frontend, not backend API"""
         try:
             response = requests.get(f"{self.base_url}/")
             if response.status_code == 200:
-                data = response.json()
-                if "message" in data:
-                    self.log_test("Root Endpoint", True, f"Message: {data['message']}")
+                # Root endpoint serves frontend HTML, not JSON API
+                if "html" in response.text.lower() or "<!doctype" in response.text.lower():
+                    self.log_test("Root Endpoint", True, "Frontend served correctly at root")
                 else:
-                    self.log_test("Root Endpoint", False, "No message in response", data)
+                    self.log_test("Root Endpoint", False, "Unexpected response format", response.text[:200])
             else:
                 self.log_test("Root Endpoint", False, f"Status code: {response.status_code}", response.text)
         except Exception as e:
