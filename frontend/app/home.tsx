@@ -140,6 +140,7 @@ export default function HomeScreen() {
             <Text style={styles.menuButtonText}>Profile</Text>
           </TouchableOpacity>
         </View>
+      </View>
       </ScrollView>
     </SafeAreaView>
   );
