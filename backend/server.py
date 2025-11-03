@@ -4,10 +4,16 @@ from pydantic import BaseModel, Field
 from pymongo import MongoClient, DESCENDING
 from bson import ObjectId
 from passlib.context import CryptContext
-from datetime import datetime
-from typing import Optional, List
+from datetime import datetime, timedelta
+from typing import Optional, List, Dict
 import os
 from dotenv import load_dotenv
+import socketio
+import asyncio
+import random
+from cachetools import TTLCache
+import uuid
+import time
 
 load_dotenv()
 
@@ -22,12 +28,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Socket.IO setup
+sio = socketio.AsyncServer(
+    async_mode='asgi',
+    cors_allowed_origins='*',
+    logger=True,
+    engineio_logger=True
+)
+socket_app = socketio.ASGIApp(sio, app)
+
 # MongoDB connection
 MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
 client = MongoClient(MONGO_URL)
 db = client.math_game_db
 users_collection = db.users
 game_sessions_collection = db.game_sessions
+problems_collection = db.problems
+analytics_collection = db.analytics
+
+# In-memory cache for active games
+active_games = TTLCache(maxsize=1000, ttl=600)  # 10 min TTL
+waiting_players = {}  # Players waiting for match
 
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -47,19 +68,20 @@ class GameScore(BaseModel):
     problems_solved: int
     difficulty_reached: int
 
-class UserStats(BaseModel):
-    username: str
-    total_score: int
-    highest_score: int
-    games_played: int
-    rank: Optional[int] = None
+class Problem(BaseModel):
+    question: str
+    answer: str
+    problem_type: str
+    difficulty: int
+    hints: List[str]
+    explanation: str
 
-class LeaderboardEntry(BaseModel):
-    rank: int
+class AnalyticsEntry(BaseModel):
     username: str
-    total_score: int
-    highest_score: int
-    games_played: int
+    problem_type: str
+    difficulty: int
+    correct: bool
+    time_taken: float
 
 # Helper functions
 def hash_password(password: str) -> str:
@@ -68,13 +90,159 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
 
+def generate_dynamic_problem(difficulty: int = 1):
+    """Generate a dynamic problem when curated problems are not available"""
+    problem_types = ['arithmetic', 'fractions', 'percentages', 'algebra']
+    problem_type = random.choice(problem_types)
+    
+    if problem_type == 'arithmetic':
+        operations = ['+', '-', '*', '/']
+        operation = random.choice(operations)
+        max_num = 10 + difficulty * 10
+        
+        num1 = random.randint(1, max_num)
+        num2 = random.randint(1, max_num)
+        
+        if operation == '/':
+            num1 = num2 * random.randint(1, 10)
+        
+        if operation == '+':
+            answer = num1 + num2
+        elif operation == '-':
+            answer = num1 - num2
+        elif operation == '*':
+            answer = num1 * num2
+        else:
+            answer = num1 / num2
+        
+        return {
+            'question': f'{num1} {operation} {num2}',
+            'answer': str(answer),
+            'problem_type': 'arithmetic',
+            'difficulty': difficulty,
+            'hints': [
+                f'Think about {operation} operation',
+                f'The answer is around {int(answer * 0.8)} to {int(answer * 1.2)}',
+                f'Exact answer: {answer}'
+            ],
+            'explanation': f'{num1} {operation} {num2} = {answer}'
+        }
+    
+    elif problem_type == 'percentages':
+        num = random.randint(10, 100) + difficulty * 20
+        percent = random.choice([10, 20, 25, 50, 75])
+        answer = num * percent / 100
+        
+        return {
+            'question': f'What is {percent}% of {num}?',
+            'answer': str(answer),
+            'problem_type': 'percentages',
+            'difficulty': difficulty,
+            'hints': [
+                f'Convert {percent}% to decimal',
+                f'Multiply {num} by {percent/100}',
+                f'Answer: {answer}'
+            ],
+            'explanation': f'{percent}% of {num} = {num} × {percent/100} = {answer}'
+        }
+    
+    elif problem_type == 'algebra':
+        x = random.randint(1, 20)
+        coefficient = random.randint(2, 5)
+        constant = random.randint(1, 20)
+        result = coefficient * x + constant
+        
+        return {
+            'question': f'If {coefficient}x + {constant} = {result}, what is x?',
+            'answer': str(x),
+            'problem_type': 'algebra',
+            'difficulty': difficulty,
+            'hints': [
+                f'Subtract {constant} from both sides',
+                f'Divide by {coefficient}',
+                f'x = {x}'
+            ],
+            'explanation': f'{coefficient}x + {constant} = {result}, so {coefficient}x = {result - constant}, x = {x}'
+        }
+    
+    else:  # fractions
+        num1 = random.randint(1, 10)
+        num2 = random.randint(1, 10)
+        denom = random.randint(2, 10)
+        operation = random.choice(['+', '-'])
+        
+        if operation == '+':
+            answer = (num1 + num2) / denom
+        else:
+            answer = (num1 - num2) / denom
+        
+        return {
+            'question': f'({num1} {operation} {num2}) / {denom}',
+            'answer': str(round(answer, 2)),
+            'problem_type': 'fractions',
+            'difficulty': difficulty,
+            'hints': [
+                f'First solve the numerator: {num1} {operation} {num2}',
+                f'Then divide by {denom}',
+                f'Answer: {round(answer, 2)}'
+            ],
+            'explanation': f'({num1} {operation} {num2}) / {denom} = {round(answer, 2)}'
+        }
+
+# Initialize curated problems
+def init_curated_problems():
+    """Initialize curated problems in database"""
+    if problems_collection.count_documents({}) == 0:
+        curated_problems = [
+            {
+                'question': '15 + 27',
+                'answer': '42',
+                'problem_type': 'arithmetic',
+                'difficulty': 1,
+                'hints': [
+                    'Add the ones place: 5 + 7 = 12',
+                    'Add the tens place: 1 + 2 + 1 (carry) = 4',
+                    'Answer: 42'
+                ],
+                'explanation': '15 + 27 = 42'
+            },
+            {
+                'question': 'What is 25% of 80?',
+                'answer': '20',
+                'problem_type': 'percentages',
+                'difficulty': 2,
+                'hints': [
+                    '25% is the same as 1/4',
+                    'Divide 80 by 4',
+                    'Answer: 20'
+                ],
+                'explanation': '25% of 80 = 80 × 0.25 = 20'
+            },
+            {
+                'question': 'If 3x + 5 = 20, what is x?',
+                'answer': '5',
+                'problem_type': 'algebra',
+                'difficulty': 3,
+                'hints': [
+                    'Subtract 5 from both sides: 3x = 15',
+                    'Divide both sides by 3',
+                    'x = 5'
+                ],
+                'explanation': '3x + 5 = 20, so 3x = 15, x = 5'
+            }
+        ]
+        problems_collection.insert_many(curated_problems)
+
+# Initialize on startup
+init_curated_problems()
+
+# REST API Endpoints
 @app.get("/")
 def read_root():
-    return {"message": "Math Game API is running!"}
+    return {"message": "Math Game API with Multiplayer is running!"}
 
 @app.post("/api/auth/register")
 def register(user: UserRegister):
-    # Check if user already exists
     existing_user = users_collection.find_one({"username": user.username})
     if existing_user:
         raise HTTPException(
@@ -82,7 +250,6 @@ def register(user: UserRegister):
             detail="Username already exists"
         )
     
-    # Create new user
     hashed_password = hash_password(user.password)
     new_user = {
         "username": user.username,
@@ -93,16 +260,11 @@ def register(user: UserRegister):
         "created_at": datetime.utcnow()
     }
     
-    result = users_collection.insert_one(new_user)
-    
-    return {
-        "message": "User registered successfully",
-        "username": user.username
-    }
+    users_collection.insert_one(new_user)
+    return {"message": "User registered successfully", "username": user.username}
 
 @app.post("/api/auth/login")
 def login(user: UserLogin):
-    # Find user
     db_user = users_collection.find_one({"username": user.username})
     if not db_user:
         raise HTTPException(
@@ -110,7 +272,6 @@ def login(user: UserLogin):
             detail="Invalid username or password"
         )
     
-    # Verify password
     if not verify_password(user.password, db_user["password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -143,7 +304,6 @@ def get_user_info(username: str):
 
 @app.post("/api/game/submit-score")
 def submit_score(game_score: GameScore):
-    # Find user
     user = users_collection.find_one({"username": game_score.username})
     if not user:
         raise HTTPException(
@@ -151,7 +311,6 @@ def submit_score(game_score: GameScore):
             detail="User not found"
         )
     
-    # Update user stats
     new_total_score = user.get("total_score", 0) + game_score.score
     new_highest_score = max(user.get("highest_score", 0), game_score.score)
     new_games_played = user.get("games_played", 0) + 1
@@ -167,7 +326,6 @@ def submit_score(game_score: GameScore):
         }
     )
     
-    # Save game session
     game_session = {
         "username": game_score.username,
         "score": game_score.score,
@@ -186,7 +344,6 @@ def submit_score(game_score: GameScore):
 
 @app.get("/api/leaderboard")
 def get_leaderboard():
-    # Get all users sorted by total_score
     users = list(users_collection.find().sort("total_score", DESCENDING).limit(100))
     
     leaderboard = []
@@ -203,7 +360,6 @@ def get_leaderboard():
 
 @app.get("/api/user/stats/{username}")
 def get_user_stats(username: str):
-    # Get user
     user = users_collection.find_one({"username": username})
     if not user:
         raise HTTPException(
@@ -211,13 +367,11 @@ def get_user_stats(username: str):
             detail="User not found"
         )
     
-    # Calculate rank
     users_above = users_collection.count_documents({
         "total_score": {"$gt": user.get("total_score", 0)}
     })
     rank = users_above + 1
     
-    # Get recent games
     recent_games = list(game_sessions_collection.find(
         {"username": username}
     ).sort("timestamp", DESCENDING).limit(10))
@@ -240,6 +394,367 @@ def get_user_stats(username: str):
         "recent_games": games_list
     }
 
+@app.get("/api/analytics/{username}")
+def get_analytics(username: str):
+    """Get detailed analytics for a user"""
+    user = users_collection.find_one({"username": username})
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    # Get analytics data
+    analytics_data = list(analytics_collection.find({"username": username}))
+    
+    # Performance by topic
+    topic_stats = {}
+    for entry in analytics_data:
+        topic = entry['problem_type']
+        if topic not in topic_stats:
+            topic_stats[topic] = {'correct': 0, 'total': 0, 'avg_time': []}
+        
+        topic_stats[topic]['total'] += 1
+        if entry['correct']:
+            topic_stats[topic]['correct'] += 1
+        topic_stats[topic]['avg_time'].append(entry['time_taken'])
+    
+    # Calculate percentages and averages
+    topic_performance = {}
+    for topic, stats in topic_stats.items():
+        accuracy = (stats['correct'] / stats['total'] * 100) if stats['total'] > 0 else 0
+        avg_time = sum(stats['avg_time']) / len(stats['avg_time']) if stats['avg_time'] else 0
+        topic_performance[topic] = {
+            'accuracy': round(accuracy, 1),
+            'total_attempted': stats['total'],
+            'correct': stats['correct'],
+            'avg_time': round(avg_time, 2)
+        }
+    
+    # Performance by difficulty
+    difficulty_stats = {}
+    for entry in analytics_data:
+        diff = entry['difficulty']
+        if diff not in difficulty_stats:
+            difficulty_stats[diff] = {'correct': 0, 'total': 0}
+        
+        difficulty_stats[diff]['total'] += 1
+        if entry['correct']:
+            difficulty_stats[diff]['correct'] += 1
+    
+    difficulty_performance = {}
+    for diff, stats in difficulty_stats.items():
+        accuracy = (stats['correct'] / stats['total'] * 100) if stats['total'] > 0 else 0
+        difficulty_performance[f'level_{diff}'] = {
+            'accuracy': round(accuracy, 1),
+            'total_attempted': stats['total'],
+            'correct': stats['correct']
+        }
+    
+    # Overall stats
+    total_problems = len(analytics_data)
+    total_correct = sum(1 for e in analytics_data if e['correct'])
+    overall_accuracy = (total_correct / total_problems * 100) if total_problems > 0 else 0
+    
+    all_times = [e['time_taken'] for e in analytics_data]
+    avg_time_overall = sum(all_times) / len(all_times) if all_times else 0
+    
+    # Find weakest areas
+    weakest_topics = sorted(
+        topic_performance.items(),
+        key=lambda x: x[1]['accuracy']
+    )[:3] if topic_performance else []
+    
+    return {
+        "overall": {
+            "total_problems": total_problems,
+            "correct": total_correct,
+            "accuracy": round(overall_accuracy, 1),
+            "avg_time": round(avg_time_overall, 2)
+        },
+        "by_topic": topic_performance,
+        "by_difficulty": difficulty_performance,
+        "weakest_areas": [{'topic': t[0], 'accuracy': t[1]['accuracy']} for t in weakest_topics]
+    }
+
+@app.post("/api/analytics/track")
+def track_analytics(entry: AnalyticsEntry):
+    """Track user performance on a problem"""
+    analytics_entry = {
+        "username": entry.username,
+        "problem_type": entry.problem_type,
+        "difficulty": entry.difficulty,
+        "correct": entry.correct,
+        "time_taken": entry.time_taken,
+        "timestamp": datetime.utcnow()
+    }
+    analytics_collection.insert_one(analytics_entry)
+    return {"message": "Analytics tracked successfully"}
+
+@app.get("/api/problems/get")
+def get_problem(difficulty: int = 1, problem_type: Optional[str] = None):
+    """Get a problem (curated or dynamic)"""
+    # Try to get curated problem first
+    query = {"difficulty": difficulty}
+    if problem_type:
+        query["problem_type"] = problem_type
+    
+    curated = list(problems_collection.find(query))
+    
+    if curated:
+        problem = random.choice(curated)
+        return {
+            "id": str(problem["_id"]),
+            "question": problem["question"],
+            "answer": problem["answer"],
+            "problem_type": problem["problem_type"],
+            "difficulty": problem["difficulty"],
+            "hints": problem["hints"],
+            "explanation": problem["explanation"]
+        }
+    else:
+        # Generate dynamic problem
+        problem = generate_dynamic_problem(difficulty)
+        return problem
+
+# WebSocket Events for Multiplayer
+@sio.event
+async def connect(sid, environ):
+    print(f"Client connected: {sid}")
+
+@sio.event
+async def disconnect(sid):
+    print(f"Client disconnected: {sid}")
+    # Remove from waiting players if present
+    for username, data in list(waiting_players.items()):
+        if data['sid'] == sid:
+            del waiting_players[username]
+            break
+
+@sio.event
+async def join_matchmaking(sid, data):
+    """Player joins matchmaking queue"""
+    username = data.get('username')
+    
+    if username in waiting_players:
+        await sio.emit('error', {'message': 'Already in queue'}, to=sid)
+        return
+    
+    # Add to waiting players
+    waiting_players[username] = {'sid': sid, 'username': username}
+    
+    # Try to match with another player
+    if len(waiting_players) >= 2:
+        # Get two players
+        players = list(waiting_players.items())[:2]
+        player1_username, player1_data = players[0]
+        player2_username, player2_data = players[1]
+        
+        # Remove from waiting
+        del waiting_players[player1_username]
+        del waiting_players[player2_username]
+        
+        # Create game room
+        game_id = str(uuid.uuid4())
+        
+        # Generate 10 problems for the match
+        problems = []
+        for i in range(10):
+            difficulty = min(1 + i // 3, 5)  # Increase difficulty gradually
+            problem = get_problem(difficulty)
+            problems.append(problem)
+        
+        # Store game in cache
+        active_games[game_id] = {
+            'players': {
+                player1_username: {'sid': player1_data['sid'], 'score': 0, 'answers': []},
+                player2_username: {'sid': player2_data['sid'], 'score': 0, 'answers': []}
+            },
+            'problems': problems,
+            'current_problem': 0,
+            'started_at': time.time()
+        }
+        
+        # Join both players to game room
+        await sio.enter_room(player1_data['sid'], game_id)
+        await sio.enter_room(player2_data['sid'], game_id)
+        
+        # Notify both players
+        await sio.emit('match_found', {
+            'game_id': game_id,
+            'opponent': player2_username,
+            'player_number': 1
+        }, to=player1_data['sid'])
+        
+        await sio.emit('match_found', {
+            'game_id': game_id,
+            'opponent': player1_username,
+            'player_number': 2
+        }, to=player2_data['sid'])
+        
+        # Wait a moment then start game
+        await asyncio.sleep(2)
+        
+        # Send first problem
+        first_problem = problems[0]
+        await sio.emit('new_problem', {
+            'problem_number': 1,
+            'total_problems': 10,
+            'question': first_problem['question'],
+            'problem_type': first_problem['problem_type'],
+            'difficulty': first_problem['difficulty'],
+            'hints': first_problem['hints'],
+            'time_limit': 10
+        }, room=game_id)
+        
+    else:
+        await sio.emit('waiting_for_opponent', {}, to=sid)
+
+@sio.event
+async def submit_answer(sid, data):
+    """Player submits an answer"""
+    game_id = data.get('game_id')
+    username = data.get('username')
+    answer = data.get('answer')
+    time_taken = data.get('time_taken', 0)
+    
+    if game_id not in active_games:
+        await sio.emit('error', {'message': 'Game not found'}, to=sid)
+        return
+    
+    game = active_games[game_id]
+    current_problem_idx = game['current_problem']
+    
+    if current_problem_idx >= len(game['problems']):
+        return  # Game already ended
+    
+    current_problem = game['problems'][current_problem_idx]
+    correct = str(answer).strip() == str(current_problem['answer']).strip()
+    
+    # Track analytics
+    try:
+        analytics_entry = {
+            "username": username,
+            "problem_type": current_problem['problem_type'],
+            "difficulty": current_problem['difficulty'],
+            "correct": correct,
+            "time_taken": time_taken,
+            "timestamp": datetime.utcnow()
+        }
+        analytics_collection.insert_one(analytics_entry)
+    except:
+        pass
+    
+    # Update player score
+    if username in game['players']:
+        game['players'][username]['answers'].append({
+            'problem': current_problem_idx,
+            'correct': correct,
+            'time_taken': time_taken
+        })
+        
+        if correct:
+            # First correct answer gets points
+            other_player = [p for p in game['players'].keys() if p != username][0]
+            other_answered = any(
+                a['problem'] == current_problem_idx 
+                for a in game['players'][other_player]['answers']
+            )
+            
+            if not other_answered:
+                points = 20 + current_problem['difficulty'] * 5
+                game['players'][username]['score'] += points
+                
+                # Notify both players
+                await sio.emit('answer_result', {
+                    'player': username,
+                    'correct': True,
+                    'first': True,
+                    'points': points,
+                    'explanation': current_problem['explanation']
+                }, room=game_id)
+            else:
+                await sio.emit('answer_result', {
+                    'player': username,
+                    'correct': True,
+                    'first': False,
+                    'points': 0,
+                    'explanation': current_problem['explanation']
+                }, room=game_id)
+        else:
+            await sio.emit('answer_result', {
+                'player': username,
+                'correct': False,
+                'explanation': current_problem['explanation']
+            }, room=game_id)
+        
+        # Check if both players answered
+        answers_count = sum(
+            1 for p in game['players'].values()
+            if any(a['problem'] == current_problem_idx for a in p['answers'])
+        )
+        
+        if answers_count == 2:
+            # Move to next problem
+            game['current_problem'] += 1
+            
+            if game['current_problem'] < len(game['problems']):
+                await asyncio.sleep(2)
+                
+                next_problem = game['problems'][game['current_problem']]
+                await sio.emit('new_problem', {
+                    'problem_number': game['current_problem'] + 1,
+                    'total_problems': 10,
+                    'question': next_problem['question'],
+                    'problem_type': next_problem['problem_type'],
+                    'difficulty': next_problem['difficulty'],
+                    'hints': next_problem['hints'],
+                    'time_limit': 10
+                }, room=game_id)
+            else:
+                # Game ended
+                players_list = list(game['players'].items())
+                player1_name, player1_data = players_list[0]
+                player2_name, player2_data = players_list[1]
+                
+                winner = player1_name if player1_data['score'] > player2_data['score'] else player2_name
+                
+                await sio.emit('game_ended', {
+                    'winner': winner,
+                    'scores': {
+                        player1_name: player1_data['score'],
+                        player2_name: player2_data['score']
+                    }
+                }, room=game_id)
+                
+                # Update user scores
+                for player_name, player_data in game['players'].items():
+                    user = users_collection.find_one({"username": player_name})
+                    if user:
+                        new_total = user.get("total_score", 0) + player_data['score']
+                        new_highest = max(user.get("highest_score", 0), player_data['score'])
+                        new_games = user.get("games_played", 0) + 1
+                        
+                        users_collection.update_one(
+                            {"username": player_name},
+                            {"$set": {
+                                "total_score": new_total,
+                                "highest_score": new_highest,
+                                "games_played": new_games
+                            }}
+                        )
+                
+                # Remove game from cache
+                del active_games[game_id]
+
+@sio.event
+async def cancel_matchmaking(sid, data):
+    """Player cancels matchmaking"""
+    username = data.get('username')
+    if username in waiting_players:
+        del waiting_players[username]
+    await sio.emit('matchmaking_cancelled', {}, to=sid)
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    uvicorn.run(socket_app, host="0.0.0.0", port=8001)
