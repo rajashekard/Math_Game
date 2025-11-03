@@ -276,7 +276,12 @@ export default function GameScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.header}>
         <View style={styles.statItem}>
           <Text style={styles.statLabel}>Score</Text>
           <Text style={styles.statValue}>{score}</Text>
