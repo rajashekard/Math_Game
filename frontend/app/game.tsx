@@ -196,8 +196,17 @@ export default function GameScreen() {
   };
 
   const endGame = async () => {
+    if (submitting) return;
+    
     setSubmitting(true);
     try {
+      console.log('Submitting score:', {
+        username,
+        score,
+        problems_solved: problemsSolved,
+        difficulty_reached: difficulty,
+      });
+
       const response = await fetch(`${API_URL}/api/game/submit-score`, {
         method: 'POST',
         headers: {
@@ -211,21 +220,25 @@ export default function GameScreen() {
         }),
       });
 
+      const data = await response.json();
+      console.log('Submit response:', data);
+
       if (response.ok) {
-        const data = await response.json();
         Alert.alert(
           'Game Over!',
           `Final Score: ${score}\nProblems Solved: ${problemsSolved}\nTotal Score: ${data.total_score}`,
-          [{ text: 'OK', onPress: () => router.back() }]
+          [{ text: 'OK', onPress: () => router.replace('/home') }]
         );
       } else {
-        Alert.alert('Error', 'Failed to submit score');
-        router.back();
+        Alert.alert('Error', data.detail || 'Failed to submit score', [
+          { text: 'OK', onPress: () => router.replace('/home') }
+        ]);
       }
     } catch (error) {
       console.error('Error submitting score:', error);
-      Alert.alert('Error', 'Network error');
-      router.back();
+      Alert.alert('Error', 'Network error occurred. Your score may not have been saved.', [
+        { text: 'OK', onPress: () => router.replace('/home') }
+      ]);
     } finally {
       setSubmitting(false);
     }
