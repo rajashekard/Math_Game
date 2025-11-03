@@ -104,6 +104,15 @@ export default function HomeScreen() {
           <Text style={styles.playButtonSubtext}>Test your math skills!</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={styles.multiplayerButton}
+          onPress={() => router.push('/multiplayer')}
+        >
+          <Text style={styles.multiplayerButtonIcon}>⚔️</Text>
+          <Text style={styles.multiplayerButtonText}>Multiplayer Battle</Text>
+          <Text style={styles.multiplayerButtonSubtext}>Challenge a player!</Text>
+        </TouchableOpacity>
+
         <View style={styles.menuButtons}>
           <TouchableOpacity
             style={styles.menuButton}
@@ -111,6 +120,14 @@ export default function HomeScreen() {
           >
             <Text style={styles.menuButtonIcon}>🏆</Text>
             <Text style={styles.menuButtonText}>Leaderboard</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.menuButton}
+            onPress={() => router.push('/analytics')}
+          >
+            <Text style={styles.menuButtonIcon}>📊</Text>
+            <Text style={styles.menuButtonText}>Analytics</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
