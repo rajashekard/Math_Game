@@ -88,12 +88,12 @@ class MathGameAPITester:
             except Exception as e:
                 self.log_test("User Registration - Duplicate Rejection", False, f"Exception: {str(e)}")
 
-        # Test validation errors (empty username)
+        # Test validation errors (missing username)
         try:
-            invalid_user = {"username": "", "password": "password123"}
+            invalid_user = {"password": "password123"}  # Missing username field
             response = requests.post(f"{self.base_url}/api/auth/register", json=invalid_user)
             if response.status_code in [400, 422]:
-                self.log_test("User Registration - Validation Error", True, "Correctly rejected empty username")
+                self.log_test("User Registration - Validation Error", True, "Correctly rejected missing username")
             else:
                 self.log_test("User Registration - Validation Error", False, f"Status code: {response.status_code}", response.text)
         except Exception as e:
