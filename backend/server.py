@@ -1117,6 +1117,112 @@ def delete_goal(goal_id: str):
     
     return {"message": "Goal deleted successfully"}
 
+# Math School Lessons API Endpoints
+@app.get("/api/lessons")
+def get_all_lessons():
+    """Get all lessons grouped by category"""
+    lessons = list(lessons_collection.find().sort("order", 1))
+    
+    # Group by category
+    by_category = {}
+    for lesson in lessons:
+        category = lesson['category']
+        if category not in by_category:
+            by_category[category] = []
+        
+        by_category[category].append({
+            'id': str(lesson['_id']),
+            'title': lesson['title'],
+            'order': lesson['order'],
+            'duration': lesson['duration'],
+            'difficulty': lesson['difficulty'],
+            'description': lesson['description']
+        })
+    
+    return {"lessons": by_category}
+
+@app.get("/api/lessons/{lesson_id}")
+def get_lesson(lesson_id: str):
+    """Get detailed lesson content"""
+    from bson import ObjectId
+    
+    try:
+        lesson = lessons_collection.find_one({"_id": ObjectId(lesson_id)})
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid lesson ID"
+        )
+    
+    if not lesson:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lesson not found"
+        )
+    
+    return {
+        'id': str(lesson['_id']),
+        'category': lesson['category'],
+        'title': lesson['title'],
+        'duration': lesson['duration'],
+        'difficulty': lesson['difficulty'],
+        'description': lesson['description'],
+        'content': lesson['content'],
+        'practice_problems': lesson['practice_problems']
+    }
+
+@app.get("/api/lessons/progress/{username}")
+def get_lesson_progress(username: str):
+    """Get user's lesson progress"""
+    user = users_collection.find_one({"username": username})
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    progress = list(lesson_progress_collection.find({"username": username}))
+    
+    progress_dict = {}
+    for p in progress:
+        progress_dict[str(p['lesson_id'])] = {
+            'completed': p['completed'],
+            'score': p.get('score', 0)
+        }
+    
+    return {"progress": progress_dict}
+
+@app.post("/api/lessons/progress")
+def update_lesson_progress(progress: LessonProgress):
+    """Update lesson completion progress"""
+    from bson import ObjectId
+    
+    # Check if progress already exists
+    existing = lesson_progress_collection.find_one({
+        "username": progress.username,
+        "lesson_id": progress.lesson_id
+    })
+    
+    if existing:
+        lesson_progress_collection.update_one(
+            {"username": progress.username, "lesson_id": progress.lesson_id},
+            {"$set": {
+                "completed": progress.completed,
+                "score": progress.score,
+                "updated_at": datetime.utcnow()
+            }}
+        )
+    else:
+        lesson_progress_collection.insert_one({
+            "username": progress.username,
+            "lesson_id": progress.lesson_id,
+            "completed": progress.completed,
+            "score": progress.score,
+            "created_at": datetime.utcnow()
+        })
+    
+    return {"message": "Progress updated successfully"}
+
 # WebSocket Events for Multiplayer
 @sio.event
 async def connect(sid, environ):
