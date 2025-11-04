@@ -287,6 +287,32 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#fce7f3',
   },
+  mathSchoolButton: {
+    backgroundColor: '#10b981',
+    borderRadius: 20,
+    padding: 24,
+    alignItems: 'center',
+    marginBottom: 16,
+    shadowColor: '#10b981',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  mathSchoolButtonIcon: {
+    fontSize: 36,
+    marginBottom: 6,
+  },
+  mathSchoolButtonText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 2,
+  },
+  mathSchoolButtonSubtext: {
+    fontSize: 13,
+    color: '#d1fae5',
+  },
   menuButtons: {
     flexDirection: 'row',
     gap: 16,
