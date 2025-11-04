@@ -135,25 +135,25 @@ export default function GoalsScreen() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return '#10b981';
+        return theme.completed;
       case 'expired':
-        return '#ef4444';
+        return theme.expired;
       default:
-        return '#6366f1';
+        return theme.active;
     }
   };
 
   const getProgressColor = (progress: number) => {
-    if (progress >= 100) return '#10b981';
-    if (progress >= 75) return '#6366f1';
-    if (progress >= 50) return '#f59e0b';
-    return '#ef4444';
+    if (progress >= 100) return theme.success;
+    if (progress >= 75) return theme.primary;
+    if (progress >= 50) return theme.warning;
+    return theme.error;
   };
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6366f1" />
+        <ActivityIndicator size="large" color={theme.primary} />
       </View>
     );
   }
