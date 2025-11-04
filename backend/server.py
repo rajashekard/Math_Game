@@ -102,6 +102,12 @@ class GoalProgress(BaseModel):
     score_achieved: int
     time_spent_minutes: float
 
+class LessonProgress(BaseModel):
+    username: str
+    lesson_id: str
+    completed: bool
+    score: Optional[int] = 0
+
 # Helper functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
