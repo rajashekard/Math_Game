@@ -258,8 +258,431 @@ def init_curated_problems():
         ]
         problems_collection.insert_many(curated_problems)
 
+# Initialize lessons
+def init_lessons():
+    """Initialize Math School lessons in database"""
+    if lessons_collection.count_documents({}) == 0:
+        lessons = [
+            # ARITHMETIC BASICS
+            {
+                'category': 'arithmetic',
+                'title': 'Addition Basics',
+                'order': 1,
+                'duration': '10 min',
+                'difficulty': 'beginner',
+                'description': 'Learn the fundamentals of adding numbers',
+                'content': '''# Addition Basics
+
+## What is Addition?
+Addition is combining two or more numbers to find their total or sum. It's one of the four basic arithmetic operations.
+
+## The Plus Sign (+)
+When you see the + sign, it means "add" or "combine".
+
+## Example 1: Simple Addition
+5 + 3 = 8
+
+This means: Start with 5, add 3 more, you get 8 total.
+
+## Example 2: Adding Larger Numbers
+23 + 45 = 68
+
+**Step by step:**
+1. Add the ones place: 3 + 5 = 8
+2. Add the tens place: 2 + 4 = 6
+3. Combine: 68
+
+## Tips for Addition:
+• Start from the right (ones place)
+• Carry over when sum > 9
+• Check your answer by adding backwards
+
+## Quick Tricks:
+• Adding 10: Just increase the tens digit by 1
+  Example: 47 + 10 = 57
+• Adding 9: Add 10, then subtract 1
+  Example: 35 + 9 = (35 + 10) - 1 = 44''',
+                'practice_problems': [
+                    {'question': '12 + 8', 'answer': '20', 'hint': 'Add 2 + 8 = 10, carry the 1'},
+                    {'question': '35 + 27', 'answer': '62', 'hint': '5 + 7 = 12 (write 2, carry 1), then 3 + 2 + 1 = 6'},
+                    {'question': '100 + 45', 'answer': '145', 'hint': 'When adding to 100, just append the number'},
+                ]
+            },
+            {
+                'category': 'arithmetic',
+                'title': 'Subtraction Fundamentals',
+                'order': 2,
+                'duration': '10 min',
+                'difficulty': 'beginner',
+                'description': 'Master the art of subtracting numbers',
+                'content': '''# Subtraction Fundamentals
+
+## What is Subtraction?
+Subtraction is taking away one number from another to find the difference.
+
+## The Minus Sign (-)
+The - sign means "subtract" or "take away".
+
+## Example 1: Simple Subtraction
+9 - 4 = 5
+
+This means: Start with 9, take away 4, you have 5 left.
+
+## Example 2: Subtraction with Borrowing
+52 - 27 = 25
+
+**Step by step:**
+1. Ones place: 2 < 7, so borrow from tens
+2. 12 - 7 = 5
+3. Tens place: 4 - 2 = 2
+4. Answer: 25
+
+## Tips for Subtraction:
+• Always subtract smaller from larger in each place
+• Borrow when needed (regroup)
+• Check by adding back
+
+## Quick Tricks:
+• Subtracting 10: Decrease tens digit by 1
+  Example: 47 - 10 = 37
+• Subtracting 9: Subtract 10, then add 1
+  Example: 35 - 9 = (35 - 10) + 1 = 26''',
+                'practice_problems': [
+                    {'question': '20 - 8', 'answer': '12', 'hint': 'Borrow from the tens place'},
+                    {'question': '65 - 27', 'answer': '38', 'hint': 'Borrow for ones: 15 - 7 = 8, then 5 - 2 = 3'},
+                    {'question': '100 - 45', 'answer': '55', 'hint': 'Borrow from hundreds place'},
+                ]
+            },
+            {
+                'category': 'arithmetic',
+                'title': 'Multiplication Made Easy',
+                'order': 3,
+                'duration': '15 min',
+                'difficulty': 'beginner',
+                'description': 'Understand multiplication as repeated addition',
+                'content': '''# Multiplication Made Easy
+
+## What is Multiplication?
+Multiplication is repeated addition. It's a faster way to add the same number multiple times.
+
+## The Times Sign (× or *)
+5 × 3 means "5 added to itself 3 times"
+5 + 5 + 5 = 15
+
+## Multiplication Table Tips:
+• Any number × 0 = 0
+• Any number × 1 = that number
+• Any number × 10 = add a zero
+
+## Example: 6 × 4
+Method 1: Add 6 four times
+6 + 6 + 6 + 6 = 24
+
+Method 2: Use multiplication table
+6 × 4 = 24
+
+## Multiplying Larger Numbers:
+23 × 4 = 92
+
+**Step by step:**
+1. 3 × 4 = 12 (write 2, carry 1)
+2. 2 × 4 = 8, plus carried 1 = 9
+3. Answer: 92
+
+## Quick Tricks:
+• × 2: Double the number
+• × 5: Half, then × 10
+• × 9: × 10, then subtract original number''',
+                'practice_problems': [
+                    {'question': '7 × 8', 'answer': '56', 'hint': 'This is a memorized multiplication fact'},
+                    {'question': '12 × 5', 'answer': '60', 'hint': '12 × 5 = (12 ÷ 2) × 10 = 6 × 10'},
+                    {'question': '25 × 4', 'answer': '100', 'hint': '25 × 4 is a quarter of 100'},
+                ]
+            },
+            {
+                'category': 'arithmetic',
+                'title': 'Division Basics',
+                'order': 4,
+                'duration': '15 min',
+                'difficulty': 'beginner',
+                'description': 'Learn to divide numbers into equal parts',
+                'content': '''# Division Basics
+
+## What is Division?
+Division is splitting a number into equal groups or finding how many times one number fits into another.
+
+## The Division Sign (÷ or /)
+12 ÷ 3 means "split 12 into 3 equal groups"
+Answer: 4 in each group
+
+## Example 1: Simple Division
+20 ÷ 5 = 4
+
+This means: How many 5s fit into 20?
+Answer: Four 5s (5 + 5 + 5 + 5 = 20)
+
+## Example 2: Division with Remainder
+17 ÷ 5 = 3 remainder 2
+
+Why? 5 × 3 = 15, and 17 - 15 = 2 left over
+
+## Long Division Steps:
+1. Divide
+2. Multiply
+3. Subtract
+4. Bring down
+5. Repeat
+
+## Tips for Division:
+• Division is the opposite of multiplication
+• Check: quotient × divisor + remainder = dividend
+• Practice multiplication tables
+
+## Quick Tricks:
+• ÷ 10: Move decimal one place left
+• ÷ 2: Find half
+• ÷ 5: Divide by 10, then double''',
+                'practice_problems': [
+                    {'question': '48 ÷ 6', 'answer': '8', 'hint': 'Think: 6 × ? = 48'},
+                    {'question': '100 ÷ 4', 'answer': '25', 'hint': '100 ÷ 2 = 50, then 50 ÷ 2 = 25'},
+                    {'question': '75 ÷ 5', 'answer': '15', 'hint': 'First ÷ 10 to get 7.5, then double'},
+                ]
+            },
+            # FRACTIONS
+            {
+                'category': 'fractions',
+                'title': 'Introduction to Fractions',
+                'order': 1,
+                'duration': '12 min',
+                'difficulty': 'intermediate',
+                'description': 'Understand what fractions represent',
+                'content': '''# Introduction to Fractions
+
+## What is a Fraction?
+A fraction represents a part of a whole. It shows how many parts you have out of a total.
+
+## Parts of a Fraction:
+**Numerator** (top number): Parts you have
+**Denominator** (bottom number): Total equal parts
+
+Example: 3/4 means 3 parts out of 4 total parts
+
+## Types of Fractions:
+• **Proper:** Numerator < Denominator (1/2, 3/4)
+• **Improper:** Numerator ≥ Denominator (5/4, 7/3)
+• **Mixed:** Whole number + Fraction (2 1/2)
+
+## Visualizing Fractions:
+1/2 = Half a pizza
+1/4 = Quarter of a pizza
+3/4 = Three quarters of a pizza
+
+## Equivalent Fractions:
+Different fractions can represent the same amount:
+1/2 = 2/4 = 3/6 = 4/8
+
+To find equivalent fractions:
+• Multiply numerator and denominator by same number
+• Divide numerator and denominator by same number
+
+## Simplifying Fractions:
+Divide top and bottom by their GCD (Greatest Common Divisor)
+
+Example: 6/8 = 3/4 (divided both by 2)''',
+                'practice_problems': [
+                    {'question': 'Simplify: 8/12', 'answer': '2/3', 'hint': 'Divide both by 4'},
+                    {'question': '1/2 + 1/4', 'answer': '3/4', 'hint': 'Convert 1/2 to 2/4, then add'},
+                    {'question': 'What is 3/4 as a decimal?', 'answer': '0.75', 'hint': '3 ÷ 4 = 0.75'},
+                ]
+            },
+            # PERCENTAGES
+            {
+                'category': 'percentages',
+                'title': 'Understanding Percentages',
+                'order': 1,
+                'duration': '12 min',
+                'difficulty': 'intermediate',
+                'description': 'Master the concept of percentages',
+                'content': '''# Understanding Percentages
+
+## What is a Percentage?
+A percentage is a fraction out of 100. The % symbol means "per hundred".
+
+50% = 50/100 = 1/2 = 0.5
+
+## Converting Between Forms:
+
+**Fraction to Percentage:**
+Multiply by 100
+Example: 1/4 = (1 ÷ 4) × 100 = 25%
+
+**Decimal to Percentage:**
+Multiply by 100
+Example: 0.75 = 75%
+
+**Percentage to Decimal:**
+Divide by 100
+Example: 60% = 0.60 = 0.6
+
+## Finding Percentages:
+To find X% of Y:
+1. Convert % to decimal
+2. Multiply by the number
+
+Example: 25% of 80
+= 0.25 × 80 = 20
+
+## Common Percentages:
+• 100% = The whole thing
+• 50% = Half
+• 25% = Quarter
+• 10% = One tenth
+• 1% = One hundredth
+
+## Real-Life Examples:
+• Sales: "30% off"
+• Taxes: "7% sales tax"
+• Tips: "15% tip"
+• Interest: "5% annual interest"
+
+## Quick Tricks:
+• 10%: Move decimal one place left
+• 5%: Find 10%, then divide by 2
+• 1%: Move decimal two places left''',
+                'practice_problems': [
+                    {'question': 'What is 20% of 150?', 'answer': '30', 'hint': '0.20 × 150'},
+                    {'question': 'Convert 3/5 to percentage', 'answer': '60', 'hint': '(3 ÷ 5) × 100'},
+                    {'question': '75% of what number is 60?', 'answer': '80', 'hint': '60 ÷ 0.75'},
+                ]
+            },
+            # ALGEBRA
+            {
+                'category': 'algebra',
+                'title': 'Introduction to Variables',
+                'order': 1,
+                'duration': '15 min',
+                'difficulty': 'intermediate',
+                'description': 'Learn what variables are and how to use them',
+                'content': '''# Introduction to Variables
+
+## What is a Variable?
+A variable is a symbol (usually a letter) that represents an unknown number.
+
+Common variables: x, y, z, a, b, n
+
+## Why Use Variables?
+Variables let us:
+• Write general formulas
+• Solve for unknown values
+• Express relationships between numbers
+
+## Example:
+"I have some apples, then I get 5 more, now I have 12"
+Let x = original apples
+x + 5 = 12
+
+## Like Terms:
+Terms with the same variable are "like terms"
+• 3x and 5x are like terms
+• 2x and 3y are NOT like terms
+
+You can only combine like terms:
+3x + 5x = 8x ✓
+3x + 5y = 3x + 5y (cannot simplify) ✓
+
+## Expressions vs Equations:
+**Expression:** 3x + 5 (no equals sign)
+**Equation:** 3x + 5 = 20 (has equals sign)
+
+## Basic Operations with Variables:
+• Addition: x + 3
+• Subtraction: x - 7
+• Multiplication: 4x or 4 × x
+• Division: x/5 or x ÷ 5
+
+## Order of Operations (PEMDAS):
+1. Parentheses
+2. Exponents
+3. Multiplication & Division (left to right)
+4. Addition & Subtraction (left to right)''',
+                'practice_problems': [
+                    {'question': 'Simplify: 4x + 3x', 'answer': '7x', 'hint': 'Add the coefficients'},
+                    {'question': 'If x = 5, what is 3x + 2?', 'answer': '17', 'hint': '3(5) + 2'},
+                    {'question': 'Simplify: 2x + 5 + 3x - 2', 'answer': '5x+3', 'hint': 'Combine like terms'},
+                ]
+            },
+            {
+                'category': 'algebra',
+                'title': 'Solving Simple Equations',
+                'order': 2,
+                'duration': '15 min',
+                'difficulty': 'intermediate',
+                'description': 'Learn to solve for unknown variables',
+                'content': '''# Solving Simple Equations
+
+## The Golden Rule:
+Whatever you do to one side of an equation, you MUST do to the other side!
+
+## One-Step Equations:
+
+**Example 1: Addition**
+x + 7 = 12
+Subtract 7 from both sides:
+x = 12 - 7
+x = 5
+
+**Example 2: Subtraction**
+x - 4 = 10
+Add 4 to both sides:
+x = 10 + 4
+x = 14
+
+**Example 3: Multiplication**
+3x = 15
+Divide both sides by 3:
+x = 15 ÷ 3
+x = 5
+
+**Example 4: Division**
+x/4 = 5
+Multiply both sides by 4:
+x = 5 × 4
+x = 20
+
+## Two-Step Equations:
+
+**Example: 2x + 3 = 11**
+Step 1: Subtract 3 from both sides
+2x = 11 - 3
+2x = 8
+
+Step 2: Divide both sides by 2
+x = 8 ÷ 2
+x = 4
+
+## Strategy:
+1. Simplify both sides if needed
+2. Undo addition/subtraction first
+3. Undo multiplication/division second
+4. Check your answer!
+
+## Checking Your Answer:
+Substitute your answer back into the original equation.
+
+Example: If x = 4 in 2x + 3 = 11
+2(4) + 3 = 8 + 3 = 11 ✓''',
+                'practice_problems': [
+                    {'question': 'Solve: x + 8 = 15', 'answer': '7', 'hint': 'Subtract 8 from both sides'},
+                    {'question': 'Solve: 5x = 35', 'answer': '7', 'hint': 'Divide both sides by 5'},
+                    {'question': 'Solve: 3x + 4 = 19', 'answer': '5', 'hint': 'First subtract 4, then divide by 3'},
+                ]
+            },
+        ]
+        lessons_collection.insert_many(lessons)
+
 # Initialize on startup
 init_curated_problems()
+init_lessons()
 
 # REST API Endpoints
 @app.get("/")
