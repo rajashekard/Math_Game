@@ -316,7 +316,7 @@ export default function GoalsScreen() {
             <TextInput
               style={styles.input}
               placeholder="e.g., 50"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={theme.textTertiary}
               value={targetProblems}
               onChangeText={setTargetProblems}
               keyboardType="numeric"
@@ -326,7 +326,7 @@ export default function GoalsScreen() {
             <TextInput
               style={styles.input}
               placeholder="e.g., 500"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={theme.textTertiary}
               value={targetScore}
               onChangeText={setTargetScore}
               keyboardType="numeric"
@@ -336,7 +336,7 @@ export default function GoalsScreen() {
             <TextInput
               style={styles.input}
               placeholder="e.g., 120"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={theme.textTertiary}
               value={targetTime}
               onChangeText={setTargetTime}
               keyboardType="numeric"
