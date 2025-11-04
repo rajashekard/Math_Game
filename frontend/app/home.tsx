@@ -18,12 +18,6 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.
 export default function HomeScreen() {
   const router = useRouter();
   const [username, setUsername] = useState('');
-  const [stats, setStats] = useState({
-    total_score: 0,
-    highest_score: 0,
-    games_played: 0,
-    rank: 0,
-  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,22 +32,11 @@ export default function HomeScreen() {
         return;
       }
       setUsername(savedUsername);
-
-      const response = await fetch(`${API_URL}/api/user/stats/${savedUsername}`);
-      if (response.ok) {
-        const data = await response.json();
-        setStats(data);
-      }
     } catch (error) {
       console.error('Error loading user data:', error);
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogout = async () => {
-    await AsyncStorage.removeItem('username');
-    router.replace('/');
   };
 
   if (loading) {
