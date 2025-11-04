@@ -173,6 +173,43 @@ const styles = StyleSheet.create({
   profileIcon: {
     fontSize: 24,
   },
+  brandContainer: {
+    alignItems: 'center',
+    paddingVertical: theme.spacing.xl,
+    paddingHorizontal: theme.spacing.lg,
+    backgroundColor: theme.surface,
+    marginBottom: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    marginHorizontal: theme.spacing.md,
+    marginTop: theme.spacing.md,
+    ...theme.shadow.sm,
+  },
+  logoPlaceholder: {
+    width: 80,
+    height: 80,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.backgroundSecondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: theme.spacing.md,
+    borderWidth: 3,
+    borderColor: theme.primary,
+  },
+  logoIcon: {
+    fontSize: 48,
+  },
+  appName: {
+    fontSize: 28,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.primary,
+    marginBottom: theme.spacing.xs,
+    letterSpacing: 0.5,
+  },
+  tagline: {
+    fontSize: theme.fontSize.sm,
+    color: theme.textSecondary,
+    fontWeight: theme.fontWeight.medium,
+  },
   mainContent: {
     flex: 1,
     padding: theme.spacing.lg,
