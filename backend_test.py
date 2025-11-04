@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 
 # Backend URL from environment
-BACKEND_URL = "https://mathgame-8.preview.emergentagent.com"
+BACKEND_URL = "https://mathgame-app.preview.emergentagent.com"
 
 class MathGameAPITester:
     def __init__(self):
