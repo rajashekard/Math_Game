@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import theme from '../theme';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || '';
 
@@ -72,7 +73,7 @@ export default function LeaderboardScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6366f1" />
+        <ActivityIndicator size="large" color={theme.primary} />
       </View>
     );
   }
@@ -110,58 +111,59 @@ export default function LeaderboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: theme.background,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: theme.background,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
-    backgroundColor: '#fff',
+    padding: theme.spacing.md,
+    backgroundColor: theme.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: theme.borderLight,
   },
   backButton: {
-    padding: 8,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    fontSize: 16,
-    color: '#6366f1',
-    fontWeight: '600',
+    fontSize: theme.fontSize.base,
+    color: theme.primary,
+    fontWeight: theme.fontWeight.semibold,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textPrimary,
   },
   refreshButton: {
-    padding: 8,
+    padding: theme.spacing.sm,
   },
   refreshButtonText: {
     fontSize: 20,
   },
   listContainer: {
-    padding: 16,
+    padding: theme.spacing.md,
   },
   leaderboardItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
+    backgroundColor: theme.surface,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    marginBottom: theme.spacing.sm,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: theme.borderLight,
+    ...theme.shadow.sm,
   },
   currentUserItem: {
     backgroundColor: '#eef2ff',
-    borderColor: '#6366f1',
+    borderColor: theme.primary,
     borderWidth: 2,
   },
   rankContainer: {
@@ -169,61 +171,61 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rank: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#6b7280',
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textSecondary,
   },
   rankEmoji: {
     fontSize: 28,
   },
   userInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: theme.spacing.sm,
   },
   username: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1f2937',
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.textPrimary,
     marginBottom: 2,
   },
   currentUsername: {
-    color: '#6366f1',
+    color: theme.primary,
   },
   gamesPlayed: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
   },
   scoreContainer: {
     alignItems: 'flex-end',
   },
   totalScore: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#6366f1',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.primary,
   },
   scoreLabel: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: theme.spacing.lg,
   },
   emptyIcon: {
     fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textPrimary,
+    marginBottom: theme.spacing.sm,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#6b7280',
+    fontSize: theme.fontSize.sm,
+    color: theme.textSecondary,
     textAlign: 'center',
   },
 });
