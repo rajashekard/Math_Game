@@ -1,0 +1,104 @@
+<analysis>
+The previous AI engineer successfully developed a comprehensive educational math gaming mobile app using Expo (React Native), FastAPI, and MongoDB. The project started with basic functionalities like user authentication, gameplay, and a leaderboard. User requests evolved, leading to significant feature additions, including a 2-player WebSocket-based multiplayer mode with real-time problem-solving, an in-memory caching system, a hybrid approach for math problems (curated in MongoDB and dynamically generated), a Goals system for tracking user progress, and a Math School with interactive lessons. A major effort was also put into a complete app theme redesign to an Educational Blue/Green aesthetic. Throughout the development, the AI engineer demonstrated strong debugging skills, addressing issues like  installation, Metro cache problems, scrolling issues, and complex JSX structure errors. Most recently, the engineer provided a detailed MongoDB schema and was in the process of adding a company logo/app name space on the home page. The AI engineer consistently clarified requirements with the user and adhered to the supported tech stack, delegating unsupported requests to a support agent.
+</analysis>
+
+<product_requirements>
+The core requirement is an educational gaming mobile app for students and professionals to solve math problems, earn scores, and track progress on a leaderboard.
+Initial functionalities requested:
+- **Login**: Simple username/password authentication (Google/Facebook initially requested but later simplified).
+- **Gameplay**: Basic math problems (arithmetic, fractions, percentages, algebra) in an endless mode with increasing difficulty.
+- **Leaderboard**: Global leaderboard displaying user ranks and scores.
+
+Subsequent major feature requests and their implementation details:
+- **Multiplayer Mode (2-Player WebSocket)**:
+    - Players solve the same problems simultaneously.
+    - First correct answer wins.
+    - Fixed number of problems per match (e.g., 10 problems) with a 10-second timer per problem.
+- **Problem Storage**: Hybrid system—store curated problem sets in MongoDB while supporting dynamic generation for infinite variety.
+- **In-Memory Caching**: Implemented using  for active game sessions.
+- **Player Analytics**: Users should see their performance breakdowns (e.g., where they are lacking).
+- **Hints System**: Progressive hints on each problem.
+- **Goals System**: Users can create daily, weekly, monthly, quarterly, half-yearly, and yearly goals to solve problems, achieve scores, and track time spent.
+- **Math School**: Lessons (mix of text + interactive practice) covering topics like arithmetic basics, algebra fundamentals, fractions & decimals, percentages & ratios.
+- **Unique Theme**: A professional, calming Educational Blue/Green theme, inspired by Khan Academy, applied across the entire app.
+- **Home Page UI Refinements**: Remove Total Score, Best score, Games played and Global rank stats, move profile to the top, and add space for a company logo/app name.
+</product_requirements>
+
+<key_technical_concepts>
+- **Frontend**: Expo (React Native), Expo Router (file-based routing), React Navigation, , , .
+- **Backend**: FastAPI (Python),  (for WebSockets), MongoDB (database),  (in-memory caching).
+- **Auth**: Username/password,  for password hashing.
+- **Data Management**: Hybrid problem generation (dynamic + MongoDB storage), MongoDB document schemas for users, game sessions, problems, analytics, goals, lessons, and lesson progress.
+</key_technical_concepts>
+
+<code_architecture>
+The application follows a full-stack architecture with an Expo (React Native) frontend, a FastAPI backend, and a MongoDB database. The project uses file-based routing provided by Expo Router.
+
+**Directory Structure:**
+
+
+**Key Files and Their Importance:**
+
+-   
+    -   **Importance**: This is the core of the backend, containing all API endpoints, WebSocket logic, MongoDB interactions, problem generation, and data models.
+    -   **Changes Made**: This file has undergone extensive modifications throughout the development. Initially, it provided basic user authentication, game submission, and leaderboard APIs. Later, it was enhanced to include WebSocket support for multiplayer,  for in-memory caching, APIs for curated problems and dynamic generation, analytics tracking, a full Goals system (create, retrieve, update goal progress), and a comprehensive Math School system (lesson initialization, retrieval, and progress tracking). It also contains the MongoDB collection schemas and auto-initialization logic for problems and lessons.
+-   
+    -   **Importance**: The entry point for the Expo Router app and the initial Login/Registration screen.
+    -   **Changes Made**: Initially provided basic login/registration UI. Later updated to include  and  for better keyboard handling and scrolling. Most recently, it was fully redesigned with the Educational Blue/Green theme, incorporating  and custom themed styles.
+-   
+    -   **Importance**: The main dashboard after login, providing navigation to other features and displaying user stats.
+    -   **Changes Made**: Initially displayed user stats (total score, best score, games played, global rank). Buttons for Play Game and Leaderboard were added. Later, buttons for Multiplayer Battle, Analytics, Goals, and Math School were added. Significantly, it received comprehensive theme updates to match the Educational Blue/Green design. Recent changes involved removing the stats cards, moving the profile button to the top, removing redundant logout, and adding a placeholder space for the company logo/app name.
+-   
+    -   **Importance**: The primary screen for playing the math game.
+    -   **Changes Made**: Implemented the core game logic, problem display, answer submission, and score calculation. Debugged and fixed the End Game functionality. Enhanced to include hints and better error handling. It was updated to be scrollable with  and fully themed.
+-   
+    -   **Importance**: Displays the global ranking of players.
+    -   **Changes Made**: Initially displayed a list of top players. Updated with  for proper scrolling and fully themed.
+-   
+    -   **Importance**: User profile screen (likely for basic info or settings).
+    -   **Changes Made**: Updated with  for proper scrolling and fully themed.
+-   
+    -   **Importance**: Displays detailed performance analytics for the user.
+    -   **Changes Made**: Created to visualize user performance by problem type, difficulty, and accuracy. Fully themed.
+-   
+    -   **Importance**: Facilitates real-time 2-player math battles via WebSockets.
+    -   **Changes Made**: Created to handle matchmaking, real-time problem display, answer submission, timer, and score comparison between two players. Fully themed.
+-   
+    -   **Importance**: Allows users to create, view, and track their educational goals.
+    -   **Changes Made**: Created to provide UI for goal setting (problems, score, time targets), displaying current progress, and managing goals. Underwent significant theming, including updating color functions, loading indicators, and placeholder styles.
+-   
+    -   **Importance**: Displays a list of available math lessons.
+    -   **Changes Made**: Created to fetch and display categorized math lessons. Fully themed.
+-   
+    -   **Importance**: Presents the content of a specific lesson and provides interactive practice problems.
+    -   **Changes Made**: Created to render lesson content (likely markdown) and allow users to practice problems associated with the lesson. Fully themed.
+-   
+    -   **Importance**: Centralizes the application's design system, including color palette and typography.
+    -   **Changes Made**: Created to define a consistent Educational Blue/Green color scheme. All subsequent UI components leverage these defined theme values for consistency.
+-   
+    -   **Importance**: Manages frontend dependencies.
+    -   **Changes Made**: , , and  were added.
+-   
+    -   **Importance**: Manages backend Python dependencies.
+    -   **Changes Made**: , , usage: websockets [--version | <uri>], , , , ,  were added as the backend evolved.
+</code_architecture>
+
+<pending_tasks>
+- Complete the theming for  (specific style attributes still being worked on).
+- Complete the theming for  and .
+- Implement analytics breakdown for player performance (metrics need to be explicitly clarified by the user).
+</pending_tasks>
+
+<current_work>
+Immediately before this summary request, the AI engineer was working on refining the home page UI. The user explicitly requested to remove the Total Score, Best score, Games played and Global rank statistics cards and to move the profile button to the top, while also removing a redundant logout button. The AI engineer successfully:
+1.  **Modified **: Removed the components responsible for displaying the statistics.
+2.  **Updated styles in **: Adjusted the styling to reflect the removal of stat cards and the reorganization of the header.
+3.  **Cleaned up code**: Removed unused state and imports related to the removed statistics.
+4.  **Added Logo/App Name Space**: The most recent instruction was to give the space to display company logo or app name on the home page. The AI engineer updated  to include a dedicated  element for this purpose and was in the process of adding the corresponding styles for this  section when the summary request was made.
+
+The current state is that the home page's layout has been adjusted, stats are removed, navigation is streamlined, and a placeholder for branding is now present, awaiting its styling completion.
+</current_work>
+
+<optional_next_step>
+Add the remaining styles for the company logo/app name section on the home page.
+</optional_next_step>
