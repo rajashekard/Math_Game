@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import theme from '../theme';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || '';
 
@@ -44,15 +45,15 @@ export default function AnalyticsScreen() {
   };
 
   const getAccuracyColor = (accuracy) => {
-    if (accuracy >= 80) return '#10b981';
-    if (accuracy >= 60) return '#f59e0b';
-    return '#ef4444';
+    if (accuracy >= 80) return theme.success;
+    if (accuracy >= 60) return theme.warning;
+    return theme.error;
   };
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6366f1" />
+        <ActivityIndicator size="large" color={theme.primary} />
       </View>
     );
   }
@@ -89,7 +90,6 @@ export default function AnalyticsScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Overall Stats */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Overall Performance</Text>
           <View style={styles.overallCard}>
@@ -108,7 +108,6 @@ export default function AnalyticsScreen() {
           </View>
         </View>
 
-        {/* Weakest Areas */}
         {analytics.weakest_areas.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>⚠️ Areas to Improve</Text>
@@ -116,9 +115,7 @@ export default function AnalyticsScreen() {
               <View key={index} style={styles.weaknessCard}>
                 <View style={styles.weaknessInfo}>
                   <Text style={styles.weaknessTopic}>{area.topic}</Text>
-                  <Text style={styles.weaknessAccuracy}>
-                    {area.accuracy}% accuracy
-                  </Text>
+                  <Text style={styles.weaknessAccuracy}>{area.accuracy}% accuracy</Text>
                 </View>
                 <View style={styles.weaknessBar}>
                   <View
@@ -136,29 +133,19 @@ export default function AnalyticsScreen() {
           </View>
         )}
 
-        {/* Performance by Topic */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Performance by Topic</Text>
           {Object.entries(analytics.by_topic).map(([topic, stats]) => (
             <View key={topic} style={styles.topicCard}>
               <View style={styles.topicHeader}>
                 <Text style={styles.topicName}>{topic}</Text>
-                <Text
-                  style={[
-                    styles.topicAccuracy,
-                    { color: getAccuracyColor(stats.accuracy) },
-                  ]}
-                >
+                <Text style={[styles.topicAccuracy, { color: getAccuracyColor(stats.accuracy) }]}>
                   {stats.accuracy}%
                 </Text>
               </View>
               <View style={styles.topicStats}>
-                <Text style={styles.topicStat}>
-                  ✓ {stats.correct}/{stats.total_attempted} correct
-                </Text>
-                <Text style={styles.topicStat}>
-                  ⏱ {stats.avg_time}s avg
-                </Text>
+                <Text style={styles.topicStat}>✓ {stats.correct}/{stats.total_attempted} correct</Text>
+                <Text style={styles.topicStat}>⏱ {stats.avg_time}s avg</Text>
               </View>
               <View style={styles.progressBar}>
                 <View
@@ -175,21 +162,13 @@ export default function AnalyticsScreen() {
           ))}
         </View>
 
-        {/* Performance by Difficulty */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Performance by Difficulty</Text>
           {Object.entries(analytics.by_difficulty).map(([level, stats]) => (
             <View key={level} style={styles.difficultyCard}>
               <View style={styles.difficultyHeader}>
-                <Text style={styles.difficultyLevel}>
-                  Level {level.replace('level_', '')}
-                </Text>
-                <Text
-                  style={[
-                    styles.difficultyAccuracy,
-                    { color: getAccuracyColor(stats.accuracy) },
-                  ]}
-                >
+                <Text style={styles.difficultyLevel}>Level {level.replace('level_', '')}</Text>
+                <Text style={[styles.difficultyAccuracy, { color: getAccuracyColor(stats.accuracy) }]}>
                   {stats.accuracy}%
                 </Text>
               </View>
@@ -207,194 +186,195 @@ export default function AnalyticsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: theme.background,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: theme.background,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
-    backgroundColor: '#fff',
+    padding: theme.spacing.md,
+    backgroundColor: theme.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: theme.borderLight,
   },
   backButton: {
-    padding: 8,
+    padding: theme.spacing.sm,
   },
   backButtonText: {
-    fontSize: 16,
-    color: '#6366f1',
-    fontWeight: '600',
+    fontSize: theme.fontSize.base,
+    color: theme.primary,
+    fontWeight: theme.fontWeight.semibold,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textPrimary,
   },
   refreshButton: {
-    padding: 8,
+    padding: theme.spacing.sm,
   },
   refreshIcon: {
     fontSize: 20,
   },
   section: {
-    padding: 16,
+    padding: theme.spacing.md,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 12,
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textPrimary,
+    marginBottom: theme.spacing.sm,
   },
   overallCard: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 24,
+    backgroundColor: theme.surface,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
     justifyContent: 'space-around',
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: theme.borderLight,
+    ...theme.shadow.sm,
   },
   overallStat: {
     alignItems: 'center',
   },
   overallValue: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#6366f1',
-    marginBottom: 4,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.primary,
+    marginBottom: theme.spacing.xs,
   },
   overallLabel: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
   },
   weaknessCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
+    backgroundColor: theme.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: theme.borderLight,
   },
   weaknessInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: theme.spacing.sm,
   },
   weaknessTopic: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1f2937',
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.textPrimary,
     textTransform: 'capitalize',
   },
   weaknessAccuracy: {
-    fontSize: 14,
-    color: '#6b7280',
+    fontSize: theme.fontSize.sm,
+    color: theme.textSecondary,
   },
   weaknessBar: {
     height: 8,
-    backgroundColor: '#e5e7eb',
-    borderRadius: 4,
+    backgroundColor: theme.borderLight,
+    borderRadius: theme.radius.xs,
     overflow: 'hidden',
   },
   weaknessProgress: {
     height: '100%',
   },
   topicCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
+    backgroundColor: theme.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: theme.borderLight,
   },
   topicHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: theme.spacing.sm,
   },
   topicName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1f2937',
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.textPrimary,
     textTransform: 'capitalize',
   },
   topicAccuracy: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
   },
   topicStats: {
     flexDirection: 'row',
-    gap: 16,
-    marginBottom: 12,
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
   },
   topicStat: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#e5e7eb',
-    borderRadius: 3,
+    backgroundColor: theme.borderLight,
+    borderRadius: theme.radius.xs,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
   },
   difficultyCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
+    backgroundColor: theme.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: theme.borderLight,
   },
   difficultyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: theme.spacing.xs,
   },
   difficultyLevel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1f2937',
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.textPrimary,
   },
   difficultyAccuracy: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.bold,
   },
   difficultyStats: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: theme.spacing.lg,
   },
   emptyIcon: {
     fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.md,
   },
   emptyText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 8,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textPrimary,
+    marginBottom: theme.spacing.sm,
   },
   emptySubtext: {
-    fontSize: 14,
-    color: '#6b7280',
+    fontSize: theme.fontSize.sm,
+    color: theme.textSecondary,
     textAlign: 'center',
   },
 });
