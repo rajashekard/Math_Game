@@ -118,6 +118,14 @@ export default function HomeScreen() {
         <View style={styles.menuButtons}>
           <TouchableOpacity
             style={styles.menuButton}
+            onPress={() => router.push('/goals')}
+          >
+            <Text style={styles.menuButtonIcon}>🎯</Text>
+            <Text style={styles.menuButtonText}>Goals</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.menuButton}
             onPress={() => router.push('/leaderboard')}
           >
             <Text style={styles.menuButtonIcon}>🏆</Text>
