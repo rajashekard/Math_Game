@@ -86,6 +86,22 @@ class AnalyticsEntry(BaseModel):
     correct: bool
     time_taken: float
 
+class Goal(BaseModel):
+    username: str
+    period: str  # daily, weekly, monthly, quarterly, half_yearly, yearly
+    target_problems: int
+    target_score: int
+    target_time_minutes: int  # in minutes
+    start_date: str
+    end_date: str
+
+class GoalProgress(BaseModel):
+    username: str
+    goal_id: str
+    problems_solved: int
+    score_achieved: int
+    time_spent_minutes: float
+
 # Helper functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
