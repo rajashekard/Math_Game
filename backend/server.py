@@ -536,6 +536,158 @@ def get_problem(difficulty: int = 1, problem_type: Optional[str] = None):
         problem = generate_dynamic_problem(difficulty)
         return problem
 
+# Goals API Endpoints
+@app.post("/api/goals/create")
+def create_goal(goal: Goal):
+    """Create a new goal for a user"""
+    user = users_collection.find_one({"username": goal.username})
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    # Calculate end date based on period
+    from datetime import datetime, timedelta
+    start_date = datetime.fromisoformat(goal.start_date)
+    
+    period_days = {
+        "daily": 1,
+        "weekly": 7,
+        "monthly": 30,
+        "quarterly": 90,
+        "half_yearly": 180,
+        "yearly": 365
+    }
+    
+    days = period_days.get(goal.period, 7)
+    end_date = start_date + timedelta(days=days)
+    
+    new_goal = {
+        "username": goal.username,
+        "period": goal.period,
+        "target_problems": goal.target_problems,
+        "target_score": goal.target_score,
+        "target_time_minutes": goal.target_time_minutes,
+        "start_date": start_date,
+        "end_date": end_date,
+        "current_problems": 0,
+        "current_score": 0,
+        "current_time_minutes": 0.0,
+        "status": "active",  # active, completed, failed
+        "created_at": datetime.utcnow()
+    }
+    
+    result = goals_collection.insert_one(new_goal)
+    return {
+        "message": "Goal created successfully",
+        "goal_id": str(result.inserted_id)
+    }
+
+@app.get("/api/goals/{username}")
+def get_user_goals(username: str):
+    """Get all goals for a user"""
+    user = users_collection.find_one({"username": username})
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    # Get active and recent goals
+    goals = list(goals_collection.find({"username": username}).sort("created_at", DESCENDING))
+    
+    goals_list = []
+    for goal in goals:
+        # Calculate progress percentages
+        problems_progress = (goal.get("current_problems", 0) / goal["target_problems"] * 100) if goal["target_problems"] > 0 else 0
+        score_progress = (goal.get("current_score", 0) / goal["target_score"] * 100) if goal["target_score"] > 0 else 0
+        time_progress = (goal.get("current_time_minutes", 0) / goal["target_time_minutes"] * 100) if goal["target_time_minutes"] > 0 else 0
+        
+        # Check if goal is completed or expired
+        now = datetime.utcnow()
+        end_date = goal["end_date"]
+        
+        if problems_progress >= 100 and score_progress >= 100 and time_progress >= 100:
+            status = "completed"
+        elif now > end_date:
+            status = "expired"
+        else:
+            status = "active"
+        
+        goals_list.append({
+            "id": str(goal["_id"]),
+            "period": goal["period"],
+            "target_problems": goal["target_problems"],
+            "target_score": goal["target_score"],
+            "target_time_minutes": goal["target_time_minutes"],
+            "current_problems": goal.get("current_problems", 0),
+            "current_score": goal.get("current_score", 0),
+            "current_time_minutes": goal.get("current_time_minutes", 0),
+            "problems_progress": round(problems_progress, 1),
+            "score_progress": round(score_progress, 1),
+            "time_progress": round(time_progress, 1),
+            "status": status,
+            "start_date": goal["start_date"].isoformat(),
+            "end_date": goal["end_date"].isoformat()
+        })
+    
+    return {"goals": goals_list}
+
+@app.post("/api/goals/update-progress")
+def update_goal_progress(progress: GoalProgress):
+    """Update progress for a goal"""
+    from bson import ObjectId
+    
+    try:
+        goal = goals_collection.find_one({"_id": ObjectId(progress.goal_id)})
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid goal ID"
+        )
+    
+    if not goal:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Goal not found"
+        )
+    
+    # Update goal progress
+    goals_collection.update_one(
+        {"_id": ObjectId(progress.goal_id)},
+        {
+            "$inc": {
+                "current_problems": progress.problems_solved,
+                "current_score": progress.score_achieved,
+                "current_time_minutes": progress.time_spent_minutes
+            }
+        }
+    )
+    
+    return {"message": "Goal progress updated"}
+
+@app.delete("/api/goals/{goal_id}")
+def delete_goal(goal_id: str):
+    """Delete a goal"""
+    from bson import ObjectId
+    
+    try:
+        result = goals_collection.delete_one({"_id": ObjectId(goal_id)})
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid goal ID"
+        )
+    
+    if result.deleted_count == 0:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Goal not found"
+        )
+    
+    return {"message": "Goal deleted successfully"}
+
 # WebSocket Events for Multiplayer
 @sio.event
 async def connect(sid, environ):
