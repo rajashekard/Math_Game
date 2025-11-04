@@ -91,34 +91,47 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.headerIcon}>🧮</Text>
-          <Text style={styles.title}>Math Master</Text>
-          <Text style={styles.subtitle}>Challenge your brain!</Text>
+          <View style={styles.logoContainer}>
+            <Text style={styles.logoIcon}>🧮</Text>
+            <Text style={styles.logoText}>Math Master</Text>
+          </View>
+          <Text style={styles.tagline}>Learn • Play • Achieve</Text>
         </View>
 
         <View style={styles.form}>
-          <TextInput
-            style={styles.input}
-            placeholder="Username"
-            placeholderTextColor="#9ca3af"
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            editable={!loading}
-          />
+          <Text style={styles.formTitle}>{isLogin ? 'Welcome Back' : 'Get Started'}</Text>
+          <Text style={styles.formSubtitle}>
+            {isLogin ? 'Login to continue your learning' : 'Create your account to begin'}
+          </Text>
 
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            placeholderTextColor="#9ca3af"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-            editable={!loading}
-          />
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Username</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your username"
+              placeholderTextColor={theme.textTertiary}
+              value={username}
+              onChangeText={setUsername}
+              autoCapitalize="none"
+              editable={!loading}
+            />
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your password"
+              placeholderTextColor={theme.textTertiary}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              editable={!loading}
+            />
+          </View>
 
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
@@ -129,7 +142,7 @@ export default function LoginScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.buttonText}>
-                {isLogin ? 'Login' : 'Register'}
+                {isLogin ? 'Login' : 'Create Account'}
               </Text>
             )}
           </TouchableOpacity>
@@ -137,15 +150,34 @@ export default function LoginScreen() {
           <TouchableOpacity
             onPress={() => setIsLogin(!isLogin)}
             disabled={loading}
+            style={styles.switchButton}
           >
             <Text style={styles.switchText}>
               {isLogin
-                ? "Don't have an account? Register"
-                : 'Already have an account? Login'}
+                ? "Don't have an account? "
+                : 'Already have an account? '}
+              <Text style={styles.switchTextBold}>
+                {isLogin ? 'Sign Up' : 'Login'}
+              </Text>
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+
+        <View style={styles.features}>
+          <View style={styles.featureItem}>
+            <Text style={styles.featureIcon}>🎮</Text>
+            <Text style={styles.featureText}>Interactive Games</Text>
+          </View>
+          <View style={styles.featureItem}>
+            <Text style={styles.featureIcon}>📚</Text>
+            <Text style={styles.featureText}>Learn Math</Text>
+          </View>
+          <View style={styles.featureItem}>
+            <Text style={styles.featureIcon}>🏆</Text>
+            <Text style={styles.featureText}>Track Progress</Text>
+          </View>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -153,68 +185,122 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: theme.background,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingVertical: theme.spacing.xl,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
+    backgroundColor: theme.background,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 48,
+    marginBottom: theme.spacing.xl,
+    paddingHorizontal: theme.spacing.lg,
   },
-  headerIcon: {
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: theme.spacing.md,
+  },
+  logoIcon: {
     fontSize: 64,
-    marginBottom: 16,
+    marginBottom: theme.spacing.sm,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 8,
+  logoText: {
+    fontSize: theme.fontSize.xxxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.primary,
+    letterSpacing: 1,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#6b7280',
+  tagline: {
+    fontSize: theme.fontSize.base,
+    color: theme.textSecondary,
+    fontWeight: theme.fontWeight.medium,
   },
   form: {
-    gap: 16,
+    paddingHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
+  },
+  formTitle: {
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textPrimary,
+    marginBottom: theme.spacing.xs,
+  },
+  formSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: theme.textSecondary,
+    marginBottom: theme.spacing.lg,
+  },
+  inputContainer: {
+    marginBottom: theme.spacing.md,
+  },
+  inputLabel: {
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+    color: theme.textPrimary,
+    marginBottom: theme.spacing.xs,
   },
   input: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    color: '#1f2937',
+    backgroundColor: theme.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    fontSize: theme.fontSize.base,
+    borderWidth: 2,
+    borderColor: theme.borderLight,
+    color: theme.textPrimary,
+    ...theme.shadow.sm,
   },
   button: {
-    backgroundColor: '#6366f1',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: theme.primary,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: theme.spacing.sm,
+    ...theme.shadow.md,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.textOnPrimary,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.bold,
+  },
+  switchButton: {
+    marginTop: theme.spacing.md,
+    alignItems: 'center',
   },
   switchText: {
-    color: '#6366f1',
+    color: theme.textSecondary,
+    fontSize: theme.fontSize.sm,
+  },
+  switchTextBold: {
+    color: theme.primary,
+    fontWeight: theme.fontWeight.bold,
+  },
+  features: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingHorizontal: theme.spacing.lg,
+    marginTop: theme.spacing.lg,
+  },
+  featureItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  featureIcon: {
+    fontSize: 32,
+    marginBottom: theme.spacing.xs,
+  },
+  featureText: {
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
     textAlign: 'center',
-    fontSize: 14,
-    marginTop: 8,
+    fontWeight: theme.fontWeight.medium,
   },
 });
