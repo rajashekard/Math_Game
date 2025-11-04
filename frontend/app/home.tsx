@@ -60,6 +60,15 @@ export default function HomeScreen() {
       </View>
       
       <ScrollView contentContainerStyle={styles.scrollContent}>
+      {/* Logo/Brand Section */}
+      <View style={styles.brandContainer}>
+        <View style={styles.logoPlaceholder}>
+          <Text style={styles.logoIcon}>🧮</Text>
+        </View>
+        <Text style={styles.appName}>Math Master</Text>
+        <Text style={styles.tagline}>Learn • Play • Achieve</Text>
+      </View>
+
       <View style={styles.mainContent}>
         <TouchableOpacity
           style={styles.playButton}
