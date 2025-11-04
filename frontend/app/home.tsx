@@ -169,44 +169,17 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeight.bold,
     color: theme.textPrimary,
   },
-  logoutButton: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.dangerLight,
-  },
-  logoutText: {
-    color: theme.danger,
-    fontWeight: theme.fontWeight.semibold,
-    fontSize: theme.fontSize.sm,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    padding: theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
-  statCard: {
-    flex: 1,
-    minWidth: '45%',
-    backgroundColor: theme.surface,
-    padding: theme.spacing.lg,
-    borderRadius: theme.radius.lg,
+  profileButton: {
+    width: 48,
+    height: 48,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.primary,
+    justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: theme.borderLight,
     ...theme.shadow.sm,
   },
-  statValue: {
-    fontSize: 28,
-    fontWeight: theme.fontWeight.bold,
-    color: theme.primary,
-    marginBottom: theme.spacing.xs,
-  },
-  statLabel: {
-    fontSize: theme.fontSize.xs,
-    color: theme.textSecondary,
-    fontWeight: theme.fontWeight.medium,
+  profileIcon: {
+    fontSize: 24,
   },
   mainContent: {
     flex: 1,
