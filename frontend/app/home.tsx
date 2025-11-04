@@ -71,31 +71,12 @@ export default function HomeScreen() {
           <Text style={styles.welcomeText}>Welcome back,</Text>
           <Text style={styles.username}>{username}</Text>
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
+        <TouchableOpacity onPress={() => router.push('/profile')} style={styles.profileButton}>
+          <Text style={styles.profileIcon}>👤</Text>
         </TouchableOpacity>
       </View>
       
       <ScrollView contentContainerStyle={styles.scrollContent}>
-      <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{stats.total_score}</Text>
-          <Text style={styles.statLabel}>Total Score</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{stats.highest_score}</Text>
-          <Text style={styles.statLabel}>Best Score</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{stats.games_played}</Text>
-          <Text style={styles.statLabel}>Games Played</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>#{stats.rank}</Text>
-          <Text style={styles.statLabel}>Global Rank</Text>
-        </View>
-      </View>
-
       <View style={styles.mainContent}>
         <TouchableOpacity
           style={styles.playButton}
@@ -147,14 +128,6 @@ export default function HomeScreen() {
           >
             <Text style={styles.menuButtonIcon}>📊</Text>
             <Text style={styles.menuButtonText}>Analytics</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => router.push('/profile')}
-          >
-            <Text style={styles.menuButtonIcon}>👤</Text>
-            <Text style={styles.menuButtonText}>Profile</Text>
           </TouchableOpacity>
         </View>
       </View>
