@@ -115,6 +115,15 @@ export default function HomeScreen() {
           <Text style={styles.multiplayerButtonSubtext}>Challenge a player!</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={styles.mathSchoolButton}
+          onPress={() => router.push('/math-school')}
+        >
+          <Text style={styles.mathSchoolButtonIcon}>📚</Text>
+          <Text style={styles.mathSchoolButtonText}>Math School</Text>
+          <Text style={styles.mathSchoolButtonSubtext}>Learn with lessons</Text>
+        </TouchableOpacity>
+
         <View style={styles.menuButtons}>
           <TouchableOpacity
             style={styles.menuButton}
