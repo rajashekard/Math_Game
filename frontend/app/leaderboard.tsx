@@ -105,6 +105,7 @@ export default function LeaderboardScreen() {
           contentContainerStyle={styles.listContainer}
         />
       )}
+      <Footer activeTab="home" />
     </SafeAreaView>
   );
 }
