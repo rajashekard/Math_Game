@@ -120,9 +120,11 @@ export default function HomeScreen() {
             onPress={() => router.push('/game')}
           >
             <Text style={styles.playButtonIcon}>🎯</Text>
-            <Text style={styles.playButtonText}>Practice Mode</Text>
+            <Text style={styles.playButtonText}>Start Game</Text>
             <Text style={styles.playButtonSubtext}>Solve unlimited problems</Text>
           </TouchableOpacity>
+
+          <View style={styles.gameModesSpacer} />
 
           <TouchableOpacity
             style={styles.multiplayerButton}
