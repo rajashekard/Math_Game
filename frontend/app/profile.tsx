@@ -323,6 +323,40 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.xs,
     color: theme.textTertiary,
   },
+  analyticsButton: {
+    backgroundColor: theme.primaryLight,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
+    borderWidth: 1,
+    borderColor: theme.primary,
+    ...theme.shadow.sm,
+  },
+  analyticsIcon: {
+    fontSize: 32,
+    marginRight: theme.spacing.md,
+  },
+  analyticsContent: {
+    flex: 1,
+  },
+  analyticsTitle: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.primary,
+    marginBottom: 2,
+  },
+  analyticsSubtext: {
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
+  },
+  analyticsArrow: {
+    fontSize: 32,
+    color: theme.primary,
+    fontWeight: theme.fontWeight.bold,
+  },
   logoutButton: {
     margin: theme.spacing.md,
     backgroundColor: theme.dangerLight,
