@@ -394,6 +394,7 @@ export default function DailyChallengeScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+      <Footer activeTab="home" />
     </SafeAreaView>
   );
 }
