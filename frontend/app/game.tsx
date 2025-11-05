@@ -337,6 +337,24 @@ export default function GameScreen() {
       </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Footer Navigation */}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.footerTab} onPress={() => router.push('/home')}>
+          <Text style={styles.footerIcon}>🏠</Text>
+          <Text style={styles.footerText}>Home</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.footerTab} onPress={() => {}}>
+          <Text style={styles.footerIconActive}>🎮</Text>
+          <Text style={styles.footerTextActive}>Games</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.footerTab} onPress={() => router.push('/profile')}>
+          <Text style={styles.footerIcon}>👤</Text>
+          <Text style={styles.footerText}>Profile</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
