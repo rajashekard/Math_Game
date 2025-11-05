@@ -360,6 +360,15 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.semibold,
     color: theme.textPrimary,
+    marginBottom: 2,
+  },
+  menuButtonSubtext: {
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
+    textAlign: 'center',
+  },
+  gameModesSpacer: {
+    height: theme.spacing.md,
   },
   dailyChallengeCard: {
     backgroundColor: '#FEF3C7',
