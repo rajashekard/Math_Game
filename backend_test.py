@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Comprehensive Backend API Testing for Math Game
+Comprehensive Backend API Testing for Math Game - Including Daily Challenge Feature
 Tests all backend endpoints with various scenarios
 """
 
 import requests
 import json
 import sys
-from datetime import datetime
+import time
+from datetime import datetime, timedelta
 
 # Backend URL from environment
 BACKEND_URL = "https://mathgame-app.preview.emergentagent.com"
