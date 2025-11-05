@@ -63,25 +63,18 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header with Logo */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.welcomeText}>Welcome back,</Text>
-          <Text style={styles.username}>{username}</Text>
-        </View>
-        <TouchableOpacity onPress={() => router.push('/profile')} style={styles.profileButton}>
-          <Text style={styles.profileIcon}>👤</Text>
-        </TouchableOpacity>
-      </View>
-      
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-      {/* Logo/Brand Section */}
-      <View style={styles.brandContainer}>
         <View style={styles.logoPlaceholder}>
           <Text style={styles.logoIcon}>🧮</Text>
         </View>
-        <Text style={styles.appName}>Math Master</Text>
-        <Text style={styles.tagline}>Learn • Play • Achieve</Text>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.appName}>Math Master</Text>
+          <Text style={styles.tagline}>Learn • Play • Achieve</Text>
+        </View>
       </View>
+      
+      <ScrollView contentContainerStyle={styles.scrollContent}>
 
       <View style={styles.mainContent}>
         <TouchableOpacity
