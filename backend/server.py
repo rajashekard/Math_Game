@@ -1236,6 +1236,359 @@ def update_lesson_progress(progress: LessonProgress):
     
     return {"message": "Progress updated successfully"}
 
+# Daily Challenge Helper Functions
+def get_today_date_string():
+    """Get today's date as YYYY-MM-DD string"""
+    return datetime.utcnow().strftime("%Y-%m-%d")
+
+def generate_daily_challenge():
+    """Generate a new daily challenge with 10 problems (3 easy, 4 medium, 3 hard)"""
+    today = get_today_date_string()
+    
+    # Check if challenge already exists for today
+    existing = daily_challenges_collection.find_one({"date": today})
+    if existing:
+        return existing
+    
+    # Generate problems: 3 easy, 4 medium, 3 hard
+    problems = []
+    
+    # 3 Easy problems (difficulty 1-2)
+    for _ in range(3):
+        difficulty = random.choice([1, 2])
+        problem = generate_dynamic_problem(difficulty)
+        problems.append(problem)
+    
+    # 4 Medium problems (difficulty 3-4)
+    for _ in range(4):
+        difficulty = random.choice([3, 4])
+        problem = generate_dynamic_problem(difficulty)
+        problems.append(problem)
+    
+    # 3 Hard problems (difficulty 5)
+    for _ in range(3):
+        problem = generate_dynamic_problem(5)
+        problems.append(problem)
+    
+    # Create challenge document
+    challenge = {
+        "date": today,
+        "problems": problems,
+        "created_at": datetime.utcnow()
+    }
+    
+    result = daily_challenges_collection.insert_one(challenge)
+    challenge['_id'] = result.inserted_id
+    
+    return challenge
+
+def get_user_streak(username: str):
+    """Calculate user's current streak of consecutive daily challenges"""
+    # Get all user's attempts, sorted by date descending
+    attempts = list(daily_attempts_collection.find(
+        {"username": username, "completed": True}
+    ).sort("date", DESCENDING))
+    
+    if not attempts:
+        return 0
+    
+    streak = 0
+    today = datetime.utcnow().date()
+    expected_date = today
+    
+    # Check if user completed today's challenge
+    most_recent = datetime.strptime(attempts[0]['date'], "%Y-%m-%d").date()
+    
+    # If most recent is not today or yesterday, streak is broken
+    if most_recent < today - timedelta(days=1):
+        return 0
+    
+    # Count consecutive days
+    for attempt in attempts:
+        attempt_date = datetime.strptime(attempt['date'], "%Y-%m-%d").date()
+        
+        if attempt_date == expected_date:
+            streak += 1
+            expected_date = expected_date - timedelta(days=1)
+        elif attempt_date < expected_date:
+            # Gap found, stop counting
+            break
+    
+    return streak
+
+def check_and_award_badges(username: str, streak: int):
+    """Check streak and award badges if milestones reached"""
+    badges_awarded = []
+    badge_milestones = {
+        7: {"name": "Week Warrior", "icon": "🔥", "description": "Completed 7-day streak"},
+        30: {"name": "Monthly Master", "icon": "⚡", "description": "Completed 30-day streak"},
+        100: {"name": "Century Champion", "icon": "💎", "description": "Completed 100-day streak"}
+    }
+    
+    for milestone, badge_info in badge_milestones.items():
+        if streak >= milestone:
+            # Check if user already has this badge
+            existing = user_badges_collection.find_one({
+                "username": username,
+                "badge_name": badge_info['name']
+            })
+            
+            if not existing:
+                user_badges_collection.insert_one({
+                    "username": username,
+                    "badge_name": badge_info['name'],
+                    "badge_icon": badge_info['icon'],
+                    "badge_description": badge_info['description'],
+                    "earned_at": datetime.utcnow(),
+                    "milestone": milestone
+                })
+                badges_awarded.append(badge_info)
+    
+    return badges_awarded
+
+# Daily Challenge API Endpoints
+@app.get("/api/daily-challenge/today")
+def get_today_challenge():
+    """Get today's daily challenge"""
+    challenge = generate_daily_challenge()
+    
+    # Remove _id and answers from response
+    problems_without_answers = []
+    for problem in challenge['problems']:
+        problems_without_answers.append({
+            'question': problem['question'],
+            'problem_type': problem['problem_type'],
+            'difficulty': problem['difficulty'],
+            'hints': problem['hints']
+        })
+    
+    return {
+        "challenge_id": str(challenge['_id']),
+        "date": challenge['date'],
+        "problems": problems_without_answers,
+        "total_problems": len(problems_without_answers)
+    }
+
+@app.get("/api/daily-challenge/status/{username}")
+def get_user_daily_status(username: str):
+    """Get user's daily challenge status (completed, streak, badges)"""
+    today = get_today_date_string()
+    
+    # Check if user completed today's challenge
+    today_attempt = daily_attempts_collection.find_one({
+        "username": username,
+        "date": today
+    })
+    
+    completed_today = today_attempt is not None and today_attempt.get('completed', False)
+    
+    # Get user's streak
+    streak = get_user_streak(username)
+    
+    # Get user's badges
+    badges = list(user_badges_collection.find(
+        {"username": username}
+    ).sort("milestone", DESCENDING))
+    
+    badges_list = []
+    for badge in badges:
+        badges_list.append({
+            "name": badge['badge_name'],
+            "icon": badge['badge_icon'],
+            "description": badge['badge_description'],
+            "earned_at": badge['earned_at'].isoformat() if badge.get('earned_at') else None
+        })
+    
+    # Get today's score if completed
+    today_score = today_attempt.get('score', 0) if today_attempt else 0
+    
+    return {
+        "completed_today": completed_today,
+        "streak": streak,
+        "today_score": today_score,
+        "badges": badges_list,
+        "next_challenge_in": get_time_until_next_challenge()
+    }
+
+def get_time_until_next_challenge():
+    """Calculate time until next daily challenge (midnight UTC)"""
+    now = datetime.utcnow()
+    tomorrow = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    delta = tomorrow - now
+    
+    hours = delta.seconds // 3600
+    minutes = (delta.seconds % 3600) // 60
+    
+    return f"{hours}h {minutes}m"
+
+@app.post("/api/daily-challenge/start")
+def start_daily_challenge(data: dict):
+    """Start a daily challenge attempt"""
+    username = data.get('username')
+    today = get_today_date_string()
+    
+    # Check if user already completed today
+    existing = daily_attempts_collection.find_one({
+        "username": username,
+        "date": today
+    })
+    
+    if existing and existing.get('completed', False):
+        raise HTTPException(status_code=400, detail="Already completed today's challenge")
+    
+    # Get today's challenge
+    challenge = generate_daily_challenge()
+    
+    # Create or update attempt record
+    if existing:
+        daily_attempts_collection.update_one(
+            {"username": username, "date": today},
+            {"$set": {
+                "challenge_id": str(challenge['_id']),
+                "started_at": datetime.utcnow(),
+                "current_problem": 0,
+                "score": 0,
+                "answers": [],
+                "completed": False
+            }}
+        )
+    else:
+        daily_attempts_collection.insert_one({
+            "username": username,
+            "date": today,
+            "challenge_id": str(challenge['_id']),
+            "started_at": datetime.utcnow(),
+            "current_problem": 0,
+            "score": 0,
+            "answers": [],
+            "completed": False
+        })
+    
+    return {"message": "Challenge started", "challenge_id": str(challenge['_id'])}
+
+@app.post("/api/daily-challenge/submit")
+def submit_daily_answer(attempt: DailyChallengeAttempt):
+    """Submit an answer for current problem"""
+    today = get_today_date_string()
+    
+    # Get user's attempt
+    user_attempt = daily_attempts_collection.find_one({
+        "username": attempt.username,
+        "date": today
+    })
+    
+    if not user_attempt:
+        raise HTTPException(status_code=404, detail="No active challenge found")
+    
+    if user_attempt.get('completed', False):
+        raise HTTPException(status_code=400, detail="Challenge already completed")
+    
+    # Get today's challenge
+    challenge = generate_daily_challenge()
+    
+    # Check answer
+    problem = challenge['problems'][attempt.problem_index]
+    correct = str(problem['answer']).strip() == str(attempt.answer).strip()
+    
+    # Calculate points (bonus multiplier for daily challenge: 1.5x)
+    base_points = 10 * problem['difficulty']
+    points = int(base_points * 1.5) if correct else 0
+    
+    # Update attempt
+    current_score = user_attempt.get('score', 0)
+    new_score = current_score + points
+    
+    answers = user_attempt.get('answers', [])
+    answers.append({
+        "problem_index": attempt.problem_index,
+        "user_answer": attempt.answer,
+        "correct": correct,
+        "points": points
+    })
+    
+    daily_attempts_collection.update_one(
+        {"username": attempt.username, "date": today},
+        {"$set": {
+            "score": new_score,
+            "answers": answers,
+            "current_problem": attempt.problem_index + 1
+        }}
+    )
+    
+    return {
+        "correct": correct,
+        "points": points,
+        "total_score": new_score,
+        "correct_answer": problem['answer'] if not correct else None,
+        "explanation": problem.get('explanation', '') if not correct else None
+    }
+
+@app.post("/api/daily-challenge/complete")
+def complete_daily_challenge(data: DailyChallengeComplete):
+    """Mark daily challenge as completed"""
+    today = get_today_date_string()
+    
+    # Get user's attempt
+    user_attempt = daily_attempts_collection.find_one({
+        "username": data.username,
+        "date": today
+    })
+    
+    if not user_attempt:
+        raise HTTPException(status_code=404, detail="No active challenge found")
+    
+    # Mark as completed
+    daily_attempts_collection.update_one(
+        {"username": data.username, "date": today},
+        {"$set": {
+            "completed": True,
+            "completed_at": datetime.utcnow()
+        }}
+    )
+    
+    # Calculate streak and check for badges
+    streak = get_user_streak(data.username)
+    badges_awarded = check_and_award_badges(data.username, streak)
+    
+    # Update user's total score
+    final_score = user_attempt.get('score', 0)
+    user = users_collection.find_one({"username": data.username})
+    if user:
+        new_total = user.get("total_score", 0) + final_score
+        users_collection.update_one(
+            {"username": data.username},
+            {"$set": {"total_score": new_total}}
+        )
+    
+    return {
+        "message": "Challenge completed!",
+        "final_score": final_score,
+        "streak": streak,
+        "badges_awarded": badges_awarded
+    }
+
+@app.get("/api/daily-challenge/leaderboard")
+def get_daily_leaderboard():
+    """Get today's daily challenge leaderboard"""
+    today = get_today_date_string()
+    
+    # Get all completed attempts for today
+    attempts = list(daily_attempts_collection.find({
+        "date": today,
+        "completed": True
+    }).sort("score", DESCENDING).limit(50))
+    
+    leaderboard = []
+    for idx, attempt in enumerate(attempts):
+        leaderboard.append({
+            "rank": idx + 1,
+            "username": attempt['username'],
+            "score": attempt.get('score', 0),
+            "completed_at": attempt.get('completed_at').isoformat() if attempt.get('completed_at') else None
+        })
+    
+    return {"leaderboard": leaderboard, "date": today}
+
 # WebSocket Events for Multiplayer
 @sio.event
 async def connect(sid, environ):
