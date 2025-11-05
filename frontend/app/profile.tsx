@@ -124,6 +124,18 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        <TouchableOpacity 
+          style={styles.analyticsButton}
+          onPress={() => router.push('/analytics')}
+        >
+          <Text style={styles.analyticsIcon}>📊</Text>
+          <View style={styles.analyticsContent}>
+            <Text style={styles.analyticsTitle}>View My Analytics</Text>
+            <Text style={styles.analyticsSubtext}>See detailed performance stats</Text>
+          </View>
+          <Text style={styles.analyticsArrow}>›</Text>
+        </TouchableOpacity>
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Games</Text>
           {stats.recent_games.length === 0 ? (
