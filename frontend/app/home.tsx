@@ -266,102 +266,57 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
-  playButton: {
-    backgroundColor: theme.singlePlayer,
+  gameModeCard: {
+    backgroundColor: theme.surface,
     borderRadius: theme.radius.xl,
     padding: theme.spacing.xl,
     alignItems: 'center',
-    ...theme.shadow.lg,
+    borderWidth: 2,
+    borderColor: theme.primary,
+    ...theme.shadow.md,
   },
-  playButtonIcon: {
+  gameModeIcon: {
     fontSize: 48,
     marginBottom: theme.spacing.sm,
   },
-  playButtonText: {
-    fontSize: theme.fontSize.xxl,
-    fontWeight: theme.fontWeight.bold,
-    color: theme.textOnPrimary,
-    marginBottom: theme.spacing.xs,
-  },
-  playButtonSubtext: {
-    fontSize: theme.fontSize.sm,
-    color: '#e0e7ff',
-  },
-  multiplayerButton: {
-    backgroundColor: theme.multiplayer,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    alignItems: 'center',
-    ...theme.shadow.md,
-  },
-  multiplayerButtonIcon: {
-    fontSize: 36,
-    marginBottom: theme.spacing.xs,
-  },
-  multiplayerButtonText: {
+  gameModeTitle: {
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
-    color: theme.textOnPrimary,
-    marginBottom: 2,
-  },
-  multiplayerButtonSubtext: {
-    fontSize: theme.fontSize.xs,
-    color: '#fce7f3',
-  },
-  mathSchoolButton: {
-    backgroundColor: theme.mathSchool,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    alignItems: 'center',
-    ...theme.shadow.md,
-  },
-  mathSchoolButtonIcon: {
-    fontSize: 36,
-    marginBottom: theme.spacing.xs,
-  },
-  mathSchoolButtonText: {
-    fontSize: theme.fontSize.xl,
-    fontWeight: theme.fontWeight.bold,
-    color: theme.textOnPrimary,
-    marginBottom: 2,
-  },
-  mathSchoolButtonSubtext: {
-    fontSize: theme.fontSize.xs,
-    color: '#d1fae5',
-  },
-  menuButtons: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-    flexWrap: 'wrap',
-  },
-  menuButton: {
-    flex: 1,
-    minWidth: '28%',
-    backgroundColor: theme.surface,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: theme.borderLight,
-    ...theme.shadow.sm,
-  },
-  menuButtonIcon: {
-    fontSize: 32,
-    marginBottom: theme.spacing.sm,
-  },
-  menuButtonText: {
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
     color: theme.textPrimary,
-    marginBottom: 2,
+    marginBottom: theme.spacing.xs,
   },
-  menuButtonSubtext: {
-    fontSize: theme.fontSize.xs,
+  gameModeSubtext: {
+    fontSize: theme.fontSize.sm,
     color: theme.textSecondary,
     textAlign: 'center',
   },
-  gameModesSpacer: {
-    height: theme.spacing.md,
+  leaderboardCard: {
+    backgroundColor: theme.primaryLight,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.primary,
+    ...theme.shadow.sm,
+  },
+  leaderboardIcon: {
+    fontSize: 40,
+    marginRight: theme.spacing.md,
+  },
+  leaderboardContent: {
+    flex: 1,
+  },
+  leaderboardTitle: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.primary,
+    marginBottom: 2,
+  },
+  leaderboardSubtext: {
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
   },
   dailyChallengeCard: {
     backgroundColor: '#FEF3C7',
