@@ -74,6 +74,7 @@ export default function AnalyticsScreen() {
           <Text style={styles.emptyText}>No data yet!</Text>
           <Text style={styles.emptySubtext}>Play some games to see your analytics</Text>
         </View>
+        <Footer activeTab="profile" />
       </SafeAreaView>
     );
   }
