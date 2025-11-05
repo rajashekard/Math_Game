@@ -266,29 +266,68 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
-  gameModeCard: {
-    backgroundColor: theme.surface,
+  playButton: {
+    backgroundColor: theme.singlePlayer,
     borderRadius: theme.radius.xl,
     padding: theme.spacing.xl,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: theme.primary,
-    ...theme.shadow.md,
+    ...theme.shadow.lg,
   },
-  gameModeIcon: {
+  playButtonIcon: {
     fontSize: 48,
     marginBottom: theme.spacing.sm,
   },
-  gameModeTitle: {
-    fontSize: theme.fontSize.xl,
+  playButtonText: {
+    fontSize: theme.fontSize.xxl,
     fontWeight: theme.fontWeight.bold,
-    color: theme.textPrimary,
+    color: theme.textOnPrimary,
     marginBottom: theme.spacing.xs,
   },
-  gameModeSubtext: {
+  playButtonSubtext: {
     fontSize: theme.fontSize.sm,
-    color: theme.textSecondary,
-    textAlign: 'center',
+    color: '#e0e7ff',
+  },
+  multiplayerButton: {
+    backgroundColor: theme.multiplayer,
+    borderRadius: theme.radius.xl,
+    padding: theme.spacing.xl,
+    alignItems: 'center',
+    ...theme.shadow.lg,
+  },
+  multiplayerButtonIcon: {
+    fontSize: 48,
+    marginBottom: theme.spacing.sm,
+  },
+  multiplayerButtonText: {
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textOnPrimary,
+    marginBottom: theme.spacing.xs,
+  },
+  multiplayerButtonSubtext: {
+    fontSize: theme.fontSize.sm,
+    color: '#fce7f3',
+  },
+  mathSchoolButton: {
+    backgroundColor: theme.mathSchool,
+    borderRadius: theme.radius.xl,
+    padding: theme.spacing.xl,
+    alignItems: 'center',
+    ...theme.shadow.lg,
+  },
+  mathSchoolButtonIcon: {
+    fontSize: 48,
+    marginBottom: theme.spacing.sm,
+  },
+  mathSchoolButtonText: {
+    fontSize: theme.fontSize.xxl,
+    fontWeight: theme.fontWeight.bold,
+    color: theme.textOnPrimary,
+    marginBottom: theme.spacing.xs,
+  },
+  mathSchoolButtonSubtext: {
+    fontSize: theme.fontSize.sm,
+    color: '#d1fae5',
   },
   leaderboardCard: {
     backgroundColor: theme.primaryLight,
