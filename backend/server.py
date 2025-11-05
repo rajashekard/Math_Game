@@ -111,6 +111,16 @@ class LessonProgress(BaseModel):
     completed: bool
     score: Optional[int] = 0
 
+class DailyChallengeAttempt(BaseModel):
+    username: str
+    challenge_id: str
+    problem_index: int
+    answer: str
+
+class DailyChallengeComplete(BaseModel):
+    username: str
+    challenge_id: str
+
 # Helper functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
