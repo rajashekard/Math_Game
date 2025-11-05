@@ -111,17 +111,17 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Practice Mode Section */}
+        {/* Quick Play Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🎯 Practice Mode</Text>
+          <Text style={styles.sectionTitle}>🎯 Quick Play</Text>
           
           <TouchableOpacity
-            style={styles.gameModeCard}
+            style={styles.playButton}
             onPress={() => router.push('/game')}
           >
-            <Text style={styles.gameModeIcon}>🎮</Text>
-            <Text style={styles.gameModeTitle}>Endless Practice</Text>
-            <Text style={styles.gameModeSubtext}>Solve unlimited math problems</Text>
+            <Text style={styles.playButtonIcon}>🎮</Text>
+            <Text style={styles.playButtonText}>Free Play</Text>
+            <Text style={styles.playButtonSubtext}>Solve unlimited math problems</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -130,8 +130,8 @@ export default function HomeScreen() {
           >
             <Text style={styles.leaderboardIcon}>🏆</Text>
             <View style={styles.leaderboardContent}>
-              <Text style={styles.leaderboardTitle}>Practice Leaderboard</Text>
-              <Text style={styles.leaderboardSubtext}>Top scores from endless practice</Text>
+              <Text style={styles.leaderboardTitle}>Global Leaderboard</Text>
+              <Text style={styles.leaderboardSubtext}>Top scores from all players</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -141,12 +141,12 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>⚔️ Battle Mode</Text>
           
           <TouchableOpacity
-            style={styles.gameModeCard}
+            style={styles.multiplayerButton}
             onPress={() => router.push('/multiplayer')}
           >
-            <Text style={styles.gameModeIcon}>⚔️</Text>
-            <Text style={styles.gameModeTitle}>Multiplayer Battle</Text>
-            <Text style={styles.gameModeSubtext}>Challenge other players in real-time</Text>
+            <Text style={styles.multiplayerButtonIcon}>⚔️</Text>
+            <Text style={styles.multiplayerButtonText}>Multiplayer Battle</Text>
+            <Text style={styles.multiplayerButtonSubtext}>Challenge other players in real-time</Text>
           </TouchableOpacity>
         </View>
 
@@ -155,12 +155,12 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>📚 Learn & Improve</Text>
           
           <TouchableOpacity
-            style={styles.gameModeCard}
+            style={styles.mathSchoolButton}
             onPress={() => router.push('/math-school')}
           >
-            <Text style={styles.gameModeIcon}>📖</Text>
-            <Text style={styles.gameModeTitle}>Math School</Text>
-            <Text style={styles.gameModeSubtext}>Interactive lessons & practice</Text>
+            <Text style={styles.mathSchoolButtonIcon}>📖</Text>
+            <Text style={styles.mathSchoolButtonText}>Math School</Text>
+            <Text style={styles.mathSchoolButtonSubtext}>Interactive lessons & practice</Text>
           </TouchableOpacity>
         </View>
 
