@@ -347,4 +347,63 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeight.semibold,
     color: theme.textPrimary,
   },
+  dailyChallengeCard: {
+    backgroundColor: '#FEF3C7',
+    borderRadius: theme.radius.xl,
+    padding: theme.spacing.lg,
+    borderWidth: 2,
+    borderColor: '#FBBF24',
+    ...theme.shadow.md,
+  },
+  dailyChallengeCompleted: {
+    backgroundColor: '#D1FAE5',
+    borderColor: '#10B981',
+  },
+  dailyChallengeHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: theme.spacing.sm,
+  },
+  dailyChallengeTitle: {
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    color: '#92400E',
+    marginBottom: 2,
+  },
+  dailyChallengeSubtext: {
+    fontSize: theme.fontSize.xs,
+    color: '#78350F',
+  },
+  dailyChallengeDescription: {
+    fontSize: theme.fontSize.sm,
+    color: '#78350F',
+    lineHeight: 20,
+  },
+  streakBadge: {
+    backgroundColor: '#FFF',
+    borderRadius: theme.radius.full,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    ...theme.shadow.sm,
+  },
+  streakIcon: {
+    fontSize: 20,
+  },
+  streakText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: '#92400E',
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.xs,
+    marginTop: theme.spacing.sm,
+  },
+  badgeIcon: {
+    fontSize: 24,
+  },
 });
