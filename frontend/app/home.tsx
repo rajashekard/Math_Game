@@ -19,6 +19,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(true);
+  const [dailyStatus, setDailyStatus] = useState<any>(null);
 
   useEffect(() => {
     loadUserData();
@@ -32,10 +33,23 @@ export default function HomeScreen() {
         return;
       }
       setUsername(savedUsername);
+      loadDailyStatus(savedUsername);
     } catch (error) {
       console.error('Error loading user data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadDailyStatus = async (user: string) => {
+    try {
+      const response = await fetch(`${API_URL}/api/daily-challenge/status/${user}`);
+      if (response.ok) {
+        const data = await response.json();
+        setDailyStatus(data);
+      }
+    } catch (error) {
+      console.error('Error loading daily status:', error);
     }
   };
 
