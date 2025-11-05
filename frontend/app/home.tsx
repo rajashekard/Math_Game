@@ -77,62 +77,76 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
 
       <View style={styles.mainContent}>
-        <TouchableOpacity
-          style={[styles.dailyChallengeCard, dailyStatus?.completed_today && styles.dailyChallengeCompleted]}
-          onPress={() => router.push('/daily-challenge')}
-        >
-          <View style={styles.dailyChallengeHeader}>
-            <View>
-              <Text style={styles.dailyChallengeTitle}>
-                {dailyStatus?.completed_today ? '✅ ' : '🏅 '}Daily Challenge
-              </Text>
-              <Text style={styles.dailyChallengeSubtext}>10 problems • 5 min • 1.5x bonus</Text>
+        {/* Daily Challenge Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>🌟 Today's Challenge</Text>
+          <TouchableOpacity
+            style={[styles.dailyChallengeCard, dailyStatus?.completed_today && styles.dailyChallengeCompleted]}
+            onPress={() => router.push('/daily-challenge')}
+          >
+            <View style={styles.dailyChallengeHeader}>
+              <View>
+                <Text style={styles.dailyChallengeTitle}>
+                  {dailyStatus?.completed_today ? '✅ Daily Challenge' : '🏅 Daily Challenge'}
+                </Text>
+                <Text style={styles.dailyChallengeSubtext}>10 problems • 5 min • 1.5x bonus</Text>
+              </View>
+              <View style={styles.streakBadge}>
+                <Text style={styles.streakIcon}>🔥</Text>
+                <Text style={styles.streakText}>{dailyStatus?.streak || 0}</Text>
+              </View>
             </View>
-            <View style={styles.streakBadge}>
-              <Text style={styles.streakIcon}>🔥</Text>
-              <Text style={styles.streakText}>{dailyStatus?.streak || 0}</Text>
-            </View>
-          </View>
-          <Text style={styles.dailyChallengeDescription}>
-            {dailyStatus?.completed_today 
-              ? `Completed! Score: ${dailyStatus.today_score} • Next in ${dailyStatus.next_challenge_in}`
-              : 'Complete today\'s challenge to earn bonus points and build your streak!'}
-          </Text>
-          {dailyStatus?.badges && dailyStatus.badges.length > 0 && (
-            <View style={styles.badgesRow}>
-              {dailyStatus.badges.slice(0, 3).map((badge: any, idx: number) => (
-                <Text key={idx} style={styles.badgeIcon}>{badge.icon}</Text>
-              ))}
-            </View>
-          )}
-        </TouchableOpacity>
+            <Text style={styles.dailyChallengeDescription}>
+              {dailyStatus?.completed_today 
+                ? `Completed! Score: ${dailyStatus.today_score} • Next in ${dailyStatus.next_challenge_in}`
+                : 'Complete today\'s challenge to earn bonus points and build your streak!'}
+            </Text>
+            {dailyStatus?.badges && dailyStatus.badges.length > 0 && (
+              <View style={styles.badgesRow}>
+                {dailyStatus.badges.slice(0, 3).map((badge: any, idx: number) => (
+                  <Text key={idx} style={styles.badgeIcon}>{badge.icon}</Text>
+                ))}
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity
-          style={styles.playButton}
-          onPress={() => router.push('/game')}
-        >
-          <Text style={styles.playButtonIcon}>🎮</Text>
-          <Text style={styles.playButtonText}>Start Game</Text>
-          <Text style={styles.playButtonSubtext}>Test your math skills!</Text>
-        </TouchableOpacity>
+        {/* Game Modes Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>🎮 Game Modes</Text>
+          
+          <TouchableOpacity
+            style={styles.playButton}
+            onPress={() => router.push('/game')}
+          >
+            <Text style={styles.playButtonIcon}>🎯</Text>
+            <Text style={styles.playButtonText}>Practice Mode</Text>
+            <Text style={styles.playButtonSubtext}>Solve unlimited problems</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.multiplayerButton}
-          onPress={() => router.push('/multiplayer')}
-        >
-          <Text style={styles.multiplayerButtonIcon}>⚔️</Text>
-          <Text style={styles.multiplayerButtonText}>Multiplayer Battle</Text>
-          <Text style={styles.multiplayerButtonSubtext}>Challenge a player!</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.multiplayerButton}
+            onPress={() => router.push('/multiplayer')}
+          >
+            <Text style={styles.multiplayerButtonIcon}>⚔️</Text>
+            <Text style={styles.multiplayerButtonText}>Multiplayer Battle</Text>
+            <Text style={styles.multiplayerButtonSubtext}>Challenge other players</Text>
+          </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity
-          style={styles.mathSchoolButton}
-          onPress={() => router.push('/math-school')}
-        >
-          <Text style={styles.mathSchoolButtonIcon}>📚</Text>
-          <Text style={styles.mathSchoolButtonText}>Math School</Text>
-          <Text style={styles.mathSchoolButtonSubtext}>Learn with lessons</Text>
-        </TouchableOpacity>
+        {/* Learn Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>📚 Learn & Improve</Text>
+          
+          <TouchableOpacity
+            style={styles.mathSchoolButton}
+            onPress={() => router.push('/math-school')}
+          >
+            <Text style={styles.mathSchoolButtonIcon}>📖</Text>
+            <Text style={styles.mathSchoolButtonText}>Math School</Text>
+            <Text style={styles.mathSchoolButtonSubtext}>Interactive lessons & practice</Text>
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.menuButtons}>
           {/* Goals feature commented out - keeping code for future use
