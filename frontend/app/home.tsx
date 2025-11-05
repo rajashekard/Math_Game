@@ -163,6 +163,24 @@ export default function HomeScreen() {
         </View>
       </View>
       </ScrollView>
+
+      {/* Footer Navigation */}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.footerTab} onPress={() => {}}>
+          <Text style={styles.footerIconActive}>🏠</Text>
+          <Text style={styles.footerTextActive}>Home</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.footerTab} onPress={() => router.push('/game')}>
+          <Text style={styles.footerIcon}>🎮</Text>
+          <Text style={styles.footerText}>Games</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.footerTab} onPress={() => router.push('/profile')}>
+          <Text style={styles.footerIcon}>👤</Text>
+          <Text style={styles.footerText}>Profile</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
