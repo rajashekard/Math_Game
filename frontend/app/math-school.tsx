@@ -204,6 +204,7 @@ export default function MathSchoolScreen() {
           );
         })}
       </ScrollView>
+      <Footer activeTab="home" />
     </SafeAreaView>
   );
 }
