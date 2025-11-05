@@ -71,6 +71,25 @@ export default function HomeScreen() {
 
       <View style={styles.mainContent}>
         <TouchableOpacity
+          style={styles.dailyChallengeCard}
+          onPress={() => router.push('/daily-challenge')}
+        >
+          <View style={styles.dailyChallengeHeader}>
+            <View>
+              <Text style={styles.dailyChallengeTitle}>🏅 Daily Challenge</Text>
+              <Text style={styles.dailyChallengeSubtext}>10 problems • 5 min • 1.5x bonus</Text>
+            </View>
+            <View style={styles.streakBadge}>
+              <Text style={styles.streakIcon}>🔥</Text>
+              <Text style={styles.streakText}>0</Text>
+            </View>
+          </View>
+          <Text style={styles.dailyChallengeDescription}>
+            Complete today's challenge to earn bonus points and build your streak!
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
           style={styles.playButton}
           onPress={() => router.push('/game')}
         >
