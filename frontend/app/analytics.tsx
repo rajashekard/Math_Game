@@ -181,6 +181,7 @@ export default function AnalyticsScreen() {
           ))}
         </View>
       </ScrollView>
+      <Footer activeTab="profile" />
     </SafeAreaView>
   );
 }
