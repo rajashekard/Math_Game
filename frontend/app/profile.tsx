@@ -169,6 +169,24 @@ export default function ProfileScreen() {
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Footer Navigation */}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.footerTab} onPress={() => router.push('/home')}>
+          <Text style={styles.footerIcon}>🏠</Text>
+          <Text style={styles.footerText}>Home</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.footerTab} onPress={() => router.push('/game')}>
+          <Text style={styles.footerIcon}>🎮</Text>
+          <Text style={styles.footerText}>Games</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.footerTab} onPress={() => {}}>
+          <Text style={styles.footerIconActive}>👤</Text>
+          <Text style={styles.footerTextActive}>Profile</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
