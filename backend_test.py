@@ -386,6 +386,526 @@ class MathGameAPITester:
         except Exception as e:
             self.log_test("User Stats - Non-existent User", False, f"Exception: {str(e)}")
 
+    def setup_daily_challenge_user(self):
+        """Create test user for daily challenge testing"""
+        print("\n=== Setting up Daily Challenge test user ===")
+        
+        daily_user = {
+            "username": "dailytester",
+            "password": "test123"
+        }
+        
+        # Try to register test user
+        try:
+            response = requests.post(f"{self.base_url}/api/auth/register", json=daily_user)
+            
+            if response.status_code == 200:
+                self.log_test("Daily Challenge User Registration", True, "Test user created successfully")
+                return daily_user
+            elif response.status_code == 400 and "already exists" in response.text:
+                self.log_test("Daily Challenge User Registration", True, "Test user already exists (expected)")
+                return daily_user
+            else:
+                self.log_test("Daily Challenge User Registration", False, f"Unexpected response: {response.status_code}", response.json())
+                return None
+                
+        except Exception as e:
+            self.log_test("Daily Challenge User Registration", False, f"Exception: {str(e)}")
+            return None
+
+    def test_daily_challenge_today(self):
+        """Test GET /api/daily-challenge/today"""
+        print("\n=== Testing Get Today's Daily Challenge ===")
+        
+        try:
+            response = requests.get(f"{self.base_url}/api/daily-challenge/today")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify response structure
+                required_fields = ["challenge_id", "date", "problems", "total_problems"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Daily Challenge Today - Structure", False, 
+                                  f"Missing fields: {missing_fields}", data)
+                    return None
+                
+                # Verify 10 problems
+                if data["total_problems"] != 10:
+                    self.log_test("Daily Challenge Today - Problem Count", False, 
+                                  f"Expected 10 problems, got {data['total_problems']}", data)
+                    return None
+                
+                if len(data["problems"]) != 10:
+                    self.log_test("Daily Challenge Today - Problems Array", False, 
+                                  f"Expected 10 problems in array, got {len(data['problems'])}", data)
+                    return None
+                
+                # Verify problem structure (should not contain answers)
+                problem_issues = []
+                difficulty_counts = {"easy": 0, "medium": 0, "hard": 0}
+                
+                for i, problem in enumerate(data["problems"]):
+                    required_problem_fields = ["question", "problem_type", "difficulty", "hints"]
+                    missing_problem_fields = [field for field in required_problem_fields if field not in problem]
+                    
+                    if missing_problem_fields:
+                        problem_issues.append(f"Problem {i+1} missing: {missing_problem_fields}")
+                    
+                    if "answer" in problem:
+                        problem_issues.append(f"Problem {i+1} contains answer (should be hidden)")
+                    
+                    # Count difficulty distribution
+                    difficulty = problem.get("difficulty", 0)
+                    if difficulty in [1, 2]:
+                        difficulty_counts["easy"] += 1
+                    elif difficulty in [3, 4]:
+                        difficulty_counts["medium"] += 1
+                    elif difficulty == 5:
+                        difficulty_counts["hard"] += 1
+                
+                if problem_issues:
+                    self.log_test("Daily Challenge Today - Problem Structure", False, 
+                                  f"Issues: {'; '.join(problem_issues)}", data)
+                    return None
+                
+                # Verify difficulty distribution (3 easy, 4 medium, 3 hard)
+                expected_distribution = {"easy": 3, "medium": 4, "hard": 3}
+                if difficulty_counts != expected_distribution:
+                    self.log_test("Daily Challenge Today - Difficulty Distribution", False, 
+                                  f"Expected {expected_distribution}, got {difficulty_counts}", data)
+                else:
+                    self.log_test("Daily Challenge Today - Difficulty Distribution", True, 
+                                  "Correct distribution: 3 easy, 4 medium, 3 hard")
+                
+                self.log_test("Daily Challenge Today", True, 
+                              f"Challenge retrieved successfully with {data['total_problems']} problems")
+                
+                return data["challenge_id"]
+                
+            else:
+                self.log_test("Daily Challenge Today", False, 
+                              f"HTTP {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Today", False, f"Exception: {str(e)}")
+            return None
+
+    def test_daily_challenge_status_new_user(self, username):
+        """Test GET /api/daily-challenge/status/{username} for new user"""
+        print("\n=== Testing Daily Challenge Status (New User) ===")
+        
+        try:
+            response = requests.get(f"{self.base_url}/api/daily-challenge/status/{username}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify response structure
+                required_fields = ["completed_today", "streak", "today_score", "badges", "next_challenge_in"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Daily Challenge Status - Structure", False, 
+                                  f"Missing fields: {missing_fields}", data)
+                    return False
+                
+                # Verify new user defaults
+                if data["completed_today"] != False:
+                    self.log_test("Daily Challenge Status - Completed Today", False, 
+                                  f"Expected False, got {data['completed_today']}", data)
+                    return False
+                
+                if data["streak"] != 0:
+                    self.log_test("Daily Challenge Status - Streak", False, 
+                                  f"Expected 0, got {data['streak']}", data)
+                    return False
+                
+                if data["today_score"] != 0:
+                    self.log_test("Daily Challenge Status - Today Score", False, 
+                                  f"Expected 0, got {data['today_score']}", data)
+                    return False
+                
+                if not isinstance(data["badges"], list):
+                    self.log_test("Daily Challenge Status - Badges Type", False, 
+                                  f"Expected list, got {type(data['badges'])}", data)
+                    return False
+                
+                if len(data["badges"]) != 0:
+                    self.log_test("Daily Challenge Status - Badges Count", False, 
+                                  f"Expected 0 badges for new user, got {len(data['badges'])}", data)
+                    return False
+                
+                self.log_test("Daily Challenge Status (New User)", True, 
+                              "All fields correct for new user: not completed, 0 streak, 0 score, no badges")
+                return True
+                
+            else:
+                self.log_test("Daily Challenge Status (New User)", False, 
+                              f"HTTP {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Status (New User)", False, f"Exception: {str(e)}")
+            return False
+
+    def test_daily_challenge_start(self, username):
+        """Test POST /api/daily-challenge/start"""
+        print("\n=== Testing Start Daily Challenge ===")
+        
+        try:
+            response = requests.post(f"{self.base_url}/api/daily-challenge/start", json={
+                "username": username
+            })
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify response structure
+                required_fields = ["message", "challenge_id"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Daily Challenge Start - Structure", False, 
+                                  f"Missing fields: {missing_fields}", data)
+                    return None
+                
+                if not data["challenge_id"]:
+                    self.log_test("Daily Challenge Start - Challenge ID", False, 
+                                  "Challenge ID is empty", data)
+                    return None
+                
+                self.log_test("Daily Challenge Start", True, 
+                              f"Challenge started successfully: {data['message']}")
+                
+                return data["challenge_id"]
+                
+            else:
+                self.log_test("Daily Challenge Start", False, 
+                              f"HTTP {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Start", False, f"Exception: {str(e)}")
+            return None
+
+    def test_daily_challenge_submit_answers(self, username, challenge_id):
+        """Test POST /api/daily-challenge/submit with correct and incorrect answers"""
+        print("\n=== Testing Submit Daily Challenge Answers ===")
+        
+        if not challenge_id:
+            self.log_test("Daily Challenge Submit Answers", False, "No challenge_id available")
+            return False
+        
+        # Test submitting a few wrong answers first
+        test_cases = [
+            {"problem_index": 0, "answer": "wrong_answer", "expected_correct": False},
+            {"problem_index": 1, "answer": "another_wrong", "expected_correct": False},
+        ]
+        
+        total_score = 0
+        
+        for i, test_case in enumerate(test_cases):
+            try:
+                response = requests.post(f"{self.base_url}/api/daily-challenge/submit", json={
+                    "username": username,
+                    "challenge_id": challenge_id,
+                    "problem_index": test_case["problem_index"],
+                    "answer": test_case["answer"]
+                })
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    
+                    # Verify response structure
+                    required_fields = ["correct", "points", "total_score"]
+                    missing_fields = [field for field in required_fields if field not in data]
+                    
+                    if missing_fields:
+                        self.log_test(f"Daily Challenge Submit Answer {i+1} - Structure", False, 
+                                      f"Missing fields: {missing_fields}", data)
+                        continue
+                    
+                    # Verify correctness
+                    if data["correct"] != test_case["expected_correct"]:
+                        self.log_test(f"Daily Challenge Submit Answer {i+1} - Correctness", False, 
+                                      f"Expected {test_case['expected_correct']}, got {data['correct']}", data)
+                        continue
+                    
+                    # Verify points (should be 0 for wrong answers)
+                    if not data["correct"] and data["points"] != 0:
+                        self.log_test(f"Daily Challenge Submit Answer {i+1} - Points", False, 
+                                      f"Expected 0 points for wrong answer, got {data['points']}", data)
+                        continue
+                    
+                    total_score = data["total_score"]
+                    
+                    self.log_test(f"Daily Challenge Submit Answer {i+1}", True, 
+                                  f"Answer submitted: correct={data['correct']}, points={data['points']}")
+                    
+                else:
+                    self.log_test(f"Daily Challenge Submit Answer {i+1}", False, 
+                                  f"HTTP {response.status_code}", response.text)
+                    
+            except Exception as e:
+                self.log_test(f"Daily Challenge Submit Answer {i+1}", False, f"Exception: {str(e)}")
+        
+        # Test submitting some common answers to try to get a correct one
+        common_answers = ["1", "2", "3", "4", "5", "10", "15", "20", "25", "30", "42", "100"]
+        
+        for answer in common_answers[:5]:  # Try first 5 common answers
+            try:
+                response = requests.post(f"{self.base_url}/api/daily-challenge/submit", json={
+                    "username": username,
+                    "challenge_id": challenge_id,
+                    "problem_index": 2,  # Try problem 3
+                    "answer": answer
+                })
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data["correct"]:
+                        # Verify 1.5x multiplier
+                        if data["points"] > 0:
+                            # Points should be base_points * 1.5
+                            # Base points = 10 * difficulty, so for difficulty 1-5, we expect 15-75 points
+                            if data["points"] >= 15:  # Minimum for difficulty 1 with 1.5x
+                                self.log_test("Daily Challenge Submit Correct Answer - 1.5x Multiplier", True, 
+                                              f"Correct answer with 1.5x multiplier: {data['points']} points")
+                            else:
+                                self.log_test("Daily Challenge Submit Correct Answer - 1.5x Multiplier", False, 
+                                              f"Points too low for 1.5x multiplier: {data['points']}")
+                        break
+                
+            except Exception as e:
+                self.log_test("Daily Challenge Submit Correct Answer Test", False, f"Exception: {str(e)}")
+        
+        return True
+
+    def test_daily_challenge_complete(self, username, challenge_id):
+        """Test POST /api/daily-challenge/complete"""
+        print("\n=== Testing Complete Daily Challenge ===")
+        
+        if not challenge_id:
+            self.log_test("Daily Challenge Complete", False, "No challenge_id available")
+            return False
+        
+        try:
+            response = requests.post(f"{self.base_url}/api/daily-challenge/complete", json={
+                "username": username,
+                "challenge_id": challenge_id
+            })
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify response structure
+                required_fields = ["message", "final_score", "streak", "badges_awarded"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Daily Challenge Complete - Structure", False, 
+                                  f"Missing fields: {missing_fields}", data)
+                    return False
+                
+                # Verify streak increment (should be 1 for first completion)
+                if data["streak"] < 1:
+                    self.log_test("Daily Challenge Complete - Streak", False, 
+                                  f"Expected streak >= 1, got {data['streak']}", data)
+                    return False
+                
+                # Verify badges_awarded is a list
+                if not isinstance(data["badges_awarded"], list):
+                    self.log_test("Daily Challenge Complete - Badges Type", False, 
+                                  f"Expected list, got {type(data['badges_awarded'])}", data)
+                    return False
+                
+                self.log_test("Daily Challenge Complete", True, 
+                              f"Challenge completed: score={data['final_score']}, streak={data['streak']}")
+                
+                return True
+                
+            else:
+                self.log_test("Daily Challenge Complete", False, 
+                              f"HTTP {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Complete", False, f"Exception: {str(e)}")
+            return False
+
+    def test_daily_challenge_second_attempt(self, username):
+        """Test attempting to start challenge again same day - should return error"""
+        print("\n=== Testing Second Attempt Same Day ===")
+        
+        try:
+            response = requests.post(f"{self.base_url}/api/daily-challenge/start", json={
+                "username": username
+            })
+            
+            if response.status_code == 400:
+                # This is expected - user already completed today
+                self.log_test("Daily Challenge Second Attempt Prevention", True, 
+                              "Correctly prevented second attempt on same day")
+                return True
+            elif response.status_code == 200:
+                self.log_test("Daily Challenge Second Attempt Prevention", False, 
+                              "Should not allow second attempt on same day", response.json())
+                return False
+            else:
+                self.log_test("Daily Challenge Second Attempt Prevention", False, 
+                              f"Unexpected HTTP {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Second Attempt Prevention", False, f"Exception: {str(e)}")
+            return False
+
+    def test_daily_challenge_status_after_completion(self, username):
+        """Test user status after completing challenge"""
+        print("\n=== Testing Daily Challenge Status After Completion ===")
+        
+        try:
+            response = requests.get(f"{self.base_url}/api/daily-challenge/status/{username}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify completion status
+                if data["completed_today"] != True:
+                    self.log_test("Daily Challenge Status After Completion - Completed", False, 
+                                  f"Expected True, got {data['completed_today']}", data)
+                    return False
+                
+                # Verify streak is at least 1
+                if data["streak"] < 1:
+                    self.log_test("Daily Challenge Status After Completion - Streak", False, 
+                                  f"Expected streak >= 1, got {data['streak']}", data)
+                    return False
+                
+                # Verify today_score is greater than or equal to 0
+                if data["today_score"] < 0:
+                    self.log_test("Daily Challenge Status After Completion - Score", False, 
+                                  f"Expected score >= 0, got {data['today_score']}", data)
+                    return False
+                
+                self.log_test("Daily Challenge Status After Completion", True, 
+                              f"Status updated correctly: completed=True, streak={data['streak']}, score={data['today_score']}")
+                
+                return True
+                
+            else:
+                self.log_test("Daily Challenge Status After Completion", False, 
+                              f"HTTP {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Status After Completion", False, f"Exception: {str(e)}")
+            return False
+
+    def test_daily_challenge_leaderboard(self):
+        """Test GET /api/daily-challenge/leaderboard"""
+        print("\n=== Testing Daily Challenge Leaderboard ===")
+        
+        try:
+            response = requests.get(f"{self.base_url}/api/daily-challenge/leaderboard")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify response structure
+                required_fields = ["leaderboard", "date"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    self.log_test("Daily Challenge Leaderboard - Structure", False, 
+                                  f"Missing fields: {missing_fields}", data)
+                    return False
+                
+                # Verify leaderboard is a list
+                if not isinstance(data["leaderboard"], list):
+                    self.log_test("Daily Challenge Leaderboard - Type", False, 
+                                  f"Expected list, got {type(data['leaderboard'])}", data)
+                    return False
+                
+                # Verify our test user is in the leaderboard (if any entries exist)
+                if len(data["leaderboard"]) > 0:
+                    user_found = False
+                    for entry in data["leaderboard"]:
+                        if entry.get("username") == "dailytester":
+                            user_found = True
+                            
+                            # Verify entry structure
+                            required_entry_fields = ["rank", "username", "score", "completed_at"]
+                            missing_entry_fields = [field for field in required_entry_fields if field not in entry]
+                            
+                            if missing_entry_fields:
+                                self.log_test("Daily Challenge Leaderboard - Entry Structure", False, 
+                                              f"Missing entry fields: {missing_entry_fields}", entry)
+                                return False
+                            
+                            # Verify rank is positive
+                            if entry["rank"] < 1:
+                                self.log_test("Daily Challenge Leaderboard - Rank", False, 
+                                              f"Invalid rank: {entry['rank']}", entry)
+                                return False
+                            
+                            break
+                    
+                    # Verify sorting (scores should be in descending order)
+                    scores = [entry.get("score", 0) for entry in data["leaderboard"]]
+                    if scores != sorted(scores, reverse=True):
+                        self.log_test("Daily Challenge Leaderboard - Sorting", False, 
+                                      "Leaderboard not sorted by score descending", data)
+                        return False
+                
+                self.log_test("Daily Challenge Leaderboard", True, 
+                              f"Leaderboard working correctly with {len(data['leaderboard'])} entries")
+                
+                return True
+                
+            else:
+                self.log_test("Daily Challenge Leaderboard", False, 
+                              f"HTTP {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_test("Daily Challenge Leaderboard", False, f"Exception: {str(e)}")
+            return False
+
+    def run_daily_challenge_tests(self):
+        """Run all Daily Challenge API tests"""
+        print("\n" + "="*60)
+        print("🚀 DAILY CHALLENGE API TESTING")
+        print("="*60)
+        
+        # Setup test user
+        daily_user = self.setup_daily_challenge_user()
+        if not daily_user:
+            self.log_test("Daily Challenge Tests", False, "Could not setup test user")
+            return
+        
+        username = daily_user["username"]
+        
+        # Core functionality tests
+        challenge_id = self.test_daily_challenge_today()
+        self.test_daily_challenge_status_new_user(username)
+        
+        if challenge_id:
+            started_challenge_id = self.test_daily_challenge_start(username)
+            if started_challenge_id:
+                self.test_daily_challenge_submit_answers(username, started_challenge_id)
+                self.test_daily_challenge_complete(username, started_challenge_id)
+                
+                # Edge case tests
+                self.test_daily_challenge_second_attempt(username)
+                self.test_daily_challenge_status_after_completion(username)
+        
+        self.test_daily_challenge_leaderboard()
+
     def run_all_tests(self):
         """Run all backend API tests"""
         print("=" * 60)
@@ -395,7 +915,7 @@ class MathGameAPITester:
         print(f"Test started at: {datetime.now().isoformat()}")
         print()
 
-        # Run tests in order
+        # Run existing tests in order
         self.test_root_endpoint()
         self.test_user_registration()
         self.test_user_login()
@@ -403,10 +923,13 @@ class MathGameAPITester:
         self.test_submit_game_score()
         self.test_leaderboard()
         self.test_user_stats()
+        
+        # Run Daily Challenge tests
+        self.run_daily_challenge_tests()
 
         # Summary
-        print("=" * 60)
-        print("TEST SUMMARY")
+        print("\n" + "=" * 60)
+        print("📊 COMPREHENSIVE TEST SUMMARY")
         print("=" * 60)
         
         total_tests = len(self.test_results)
@@ -414,16 +937,16 @@ class MathGameAPITester:
         failed_tests = total_tests - passed_tests
         
         print(f"Total Tests: {total_tests}")
-        print(f"Passed: {passed_tests}")
-        print(f"Failed: {failed_tests}")
+        print(f"✅ Passed: {passed_tests}")
+        print(f"❌ Failed: {failed_tests}")
         print(f"Success Rate: {(passed_tests/total_tests)*100:.1f}%")
         print()
 
         if failed_tests > 0:
-            print("FAILED TESTS:")
+            print("🔍 FAILED TESTS:")
             for result in self.test_results:
                 if not result["success"]:
-                    print(f"❌ {result['test']}: {result['details']}")
+                    print(f"  ❌ {result['test']}: {result['details']}")
             print()
 
         print("Test completed at:", datetime.now().isoformat())
