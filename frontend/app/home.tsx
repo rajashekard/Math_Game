@@ -150,32 +150,39 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.menuButtons}>
-          {/* Goals feature commented out - keeping code for future use
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => router.push('/goals')}
-          >
-            <Text style={styles.menuButtonIcon}>🎯</Text>
-            <Text style={styles.menuButtonText}>Goals</Text>
-          </TouchableOpacity>
-          */}
+        {/* Stats & Progress Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>📊 Stats & Progress</Text>
+          
+          <View style={styles.menuButtons}>
+            {/* Goals feature commented out - keeping code for future use
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={() => router.push('/goals')}
+            >
+              <Text style={styles.menuButtonIcon}>🎯</Text>
+              <Text style={styles.menuButtonText}>Goals</Text>
+            </TouchableOpacity>
+            */}
 
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => router.push('/leaderboard')}
-          >
-            <Text style={styles.menuButtonIcon}>🏆</Text>
-            <Text style={styles.menuButtonText}>Leaderboard</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={() => router.push('/leaderboard')}
+            >
+              <Text style={styles.menuButtonIcon}>🏆</Text>
+              <Text style={styles.menuButtonText}>Global Leaderboard</Text>
+              <Text style={styles.menuButtonSubtext}>All games ranking</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => router.push('/analytics')}
-          >
-            <Text style={styles.menuButtonIcon}>📊</Text>
-            <Text style={styles.menuButtonText}>Analytics</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={() => router.push('/analytics')}
+            >
+              <Text style={styles.menuButtonIcon}>📊</Text>
+              <Text style={styles.menuButtonText}>My Analytics</Text>
+              <Text style={styles.menuButtonSubtext}>Performance stats</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
       </ScrollView>
