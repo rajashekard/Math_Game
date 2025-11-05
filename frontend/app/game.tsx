@@ -512,4 +512,41 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  footer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 8,
+  },
+  footerTab: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  footerIcon: {
+    fontSize: 24,
+    marginBottom: 2,
+    opacity: 0.6,
+  },
+  footerIconActive: {
+    fontSize: 24,
+    marginBottom: 2,
+  },
+  footerText: {
+    fontSize: 10,
+    color: '#6b7280',
+    fontWeight: '500',
+  },
+  footerTextActive: {
+    fontSize: 10,
+    color: '#3b82f6',
+    fontWeight: 'bold',
+  },
 });
