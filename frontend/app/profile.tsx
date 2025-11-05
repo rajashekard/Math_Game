@@ -387,4 +387,37 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.semibold,
   },
+  footer: {
+    flexDirection: 'row',
+    backgroundColor: theme.surface,
+    borderTopWidth: 1,
+    borderTopColor: theme.borderLight,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    ...theme.shadow.md,
+  },
+  footerTab: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: theme.spacing.sm,
+  },
+  footerIcon: {
+    fontSize: 24,
+    marginBottom: 2,
+    opacity: 0.6,
+  },
+  footerIconActive: {
+    fontSize: 24,
+    marginBottom: 2,
+  },
+  footerText: {
+    fontSize: theme.fontSize.xs,
+    color: theme.textSecondary,
+    fontWeight: theme.fontWeight.medium,
+  },
+  footerTextActive: {
+    fontSize: theme.fontSize.xs,
+    color: theme.primary,
+    fontWeight: theme.fontWeight.bold,
+  },
 });
