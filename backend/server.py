@@ -48,6 +48,9 @@ analytics_collection = db.analytics
 goals_collection = db.goals
 lessons_collection = db.lessons
 lesson_progress_collection = db.lesson_progress
+daily_challenges_collection = db.daily_challenges
+daily_attempts_collection = db.daily_attempts
+user_badges_collection = db.user_badges
 
 # In-memory cache for active games
 active_games = TTLCache(maxsize=1000, ttl=600)  # 10 min TTL
